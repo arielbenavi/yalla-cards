@@ -251,5 +251,19 @@ export async function GET() {
     }
   }
 
-  return NextResponse.json({ sets, total: sets.length, current_meeting: meeting });
+  // When each table was last shown, done or skipped in the daily review (learning_events
+  // only). The review picks the table practised least recently from this.
+  const practiced: Record<string, string> = {};
+  const { data: events } = await supabase
+    .from("learning_events")
+    .select("meta, created_at")
+    .in("event", ["grammar_table_shown", "grammar_table_done", "grammar_table_skipped"])
+    .order("created_at", { ascending: true })
+    .limit(2000);
+  for (const e of events ?? []) {
+    const id = (e.meta as { paradigm?: string } | null)?.paradigm;
+    if (id) practiced[id] = e.created_at as string;
+  }
+
+  return NextResponse.json({ sets, total: sets.length, current_meeting: meeting, practiced });
 }

@@ -12,6 +12,8 @@ import * as store from "./store";
 import { PAIRS } from "@/components/PronunciationGuide";
 import { navGroups, primaryNav } from "@/lib/nav";
 import { TabIcon } from "@/lib/nav-icons";
+import InflectionBoard from "@/components/InflectionBoard";
+import { GRAMMAR_IN_REVIEW, grammarPositions, pickGrammarSet, type GrammarCache, type GrammarSet } from "@/lib/grammar-in-review";
 
 // The prompt hint: the first letter or two of the answer
 function buildHint(word: string): string {
@@ -385,6 +387,46 @@ function Review({
     if (formsOffered) logEvent("forms_round_offered", null, { size: FORMS_ROUND_SIZE });
   }, [formsOffered]);
 
+  // One grammar table about the middle of the daily review (and a second near the end of a long
+  // one). The tables come with the queue and are cached next to it, so it works offline; with no
+  // cache nothing shows. Logs to learning_events only, never FSRS (docs/grammar-in-review.md).
+  const grammarOn = GRAMMAR_IN_REVIEW && mode.kind === "daily" && !store.native;
+  const [grammarCache, setGrammarCache] = useState<GrammarCache | null>(() => (grammarOn ? readGrammarCache() : null));
+  const [grammarSet, setGrammarSet] = useState<GrammarSet | null>(null);
+  useEffect(() => {
+    if (!grammarOn) return;
+    fetch(`${store.API_BASE}/api/inflection-drill`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!d?.sets) return;
+        const cache: GrammarCache = { saved_at: new Date().toISOString(), current_meeting: d.current_meeting ?? null, sets: d.sets, practiced: d.practiced ?? {} };
+        try {
+          localStorage.setItem(GRAMMAR_KEY, JSON.stringify(cache));
+        } catch {}
+        setGrammarCache(cache);
+      })
+      .catch(() => {});
+  }, [grammarOn]);
+  // Position by today's own reviews, not by this component's state: a remount (or a second
+  // session the same day) must not restart the count. done + left is the day's size.
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const doneToday = new Set(reviews.filter((r) => new Date(r.reviewed_at) >= startOfToday).map((r) => r.card_srs_id)).size;
+  const dayTotal = doneToday + queue.length;
+  useEffect(() => {
+    if (!grammarOn || !grammarCache || grammarSet || !current || peek !== null) return;
+    const day = readGrammarDay();
+    const at = grammarPositions(dayTotal)[day.shown];
+    if (at === undefined || doneToday < at) return;
+    const set = pickGrammarSet(grammarCache, day.ids, readGrammarSeen());
+    writeGrammarDay({ ...day, shown: day.shown + 1, ids: set ? [...day.ids, set.id] : day.ids });
+    if (!set) return;
+    markGrammarSeen(set.id);
+    logEvent("grammar_table_shown", null, { paradigm: set.id, position: doneToday });
+    setGrammarSet(set);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doneToday, grammarCache, grammarSet, current, peek]);
+
   useEffect(() => {
     setAudioUrl(null);
     if (current) store.audioSrc(current).then(setAudioUrl);
@@ -448,7 +490,7 @@ function Review({
   gradeRef.current = grade;
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
-      if (!current || (e.target as HTMLElement)?.closest("input, textarea")) return;
+      if (!current || grammarSet || (e.target as HTMLElement)?.closest("input, textarea")) return;
       if (tappedWord) {
         if (e.key === "Escape") setTappedWord(null);
         return;
@@ -466,7 +508,7 @@ function Review({
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [current, revealed, hintUsed, tappedWord]);
+  }, [current, revealed, hintUsed, tappedWord, grammarSet]);
 
   if (!current) {
     const later = laterToday(cards).length;
@@ -520,6 +562,35 @@ function Review({
         <button className={fixOffered || nextPractice ? "btn" : "btn primary"} onClick={onExit}>
           {embedded ? "חזרה להיום" : "חזרה"}
         </button>
+      </div>
+    );
+  }
+
+  if (grammarSet && current) {
+    const finish = (event: "grammar_table_done" | "grammar_table_skipped", meta: Record<string, unknown>) => {
+      logEvent(event, null, { paradigm: grammarSet.id, ...meta });
+      setGrammarSet(null);
+    };
+    return (
+      <div className="review" data-testid="grammar-in-review">
+        <div className="topbar">
+          <span className="muted">תרגיל דקדוק</span>
+          <button className="link" data-testid="grammar-skip" onClick={() => finish("grammar_table_skipped", {})}>
+            דלג
+          </button>
+        </div>
+        <div style={{ padding: "0 16px 24px", overflowY: "auto" }}>
+          <InflectionBoard key={grammarSet.id} set={grammarSet} onSolved={(m) => logEvent("grammar_table_done", null, { paradigm: grammarSet.id, right: Math.max(0, grammarSet.slots.length - m), total: grammarSet.slots.length })}>
+            {({ solved }) =>
+              solved && (
+                <button className="btn primary" data-testid="grammar-continue" onClick={() => setGrammarSet(null)}>
+                  המשך לחזרה
+                </button>
+              )
+            }
+          </InflectionBoard>
+          <p className="muted" style={{ textAlign: "center", fontSize: 11 }}>תרגול בלבד — לא משנה מועדי FSRS</p>
+        </div>
       </div>
     );
   }
@@ -767,6 +838,44 @@ function markFormsRoundDone() {
 }
 
 /** Best effort: a usage log, so it's fine to lose one with no network. */
+const GRAMMAR_KEY = "yc-grammar-v1";
+const GRAMMAR_SEEN_KEY = "yc-grammar-seen";
+function readGrammarCache(): GrammarCache | null {
+  try {
+    const c = JSON.parse(localStorage.getItem(GRAMMAR_KEY) ?? "null");
+    return c?.sets?.length ? c : null;
+  } catch {
+    return null;
+  }
+}
+function readGrammarSeen(): Record<string, string> {
+  try {
+    return JSON.parse(localStorage.getItem(GRAMMAR_SEEN_KEY) ?? "{}");
+  } catch {
+    return {};
+  }
+}
+const GRAMMAR_DAY_KEY = "yc-grammar-day";
+type GrammarDay = { day: string; shown: number; ids: string[] };
+function readGrammarDay(): GrammarDay {
+  const day = new Date().toLocaleDateString("en-CA");
+  try {
+    const d = JSON.parse(localStorage.getItem(GRAMMAR_DAY_KEY) ?? "null");
+    if (d?.day === day) return d;
+  } catch {}
+  return { day, shown: 0, ids: [] };
+}
+function writeGrammarDay(d: GrammarDay) {
+  try {
+    localStorage.setItem(GRAMMAR_DAY_KEY, JSON.stringify(d));
+  } catch {}
+}
+function markGrammarSeen(id: string) {
+  try {
+    localStorage.setItem(GRAMMAR_SEEN_KEY, JSON.stringify({ ...readGrammarSeen(), [id]: new Date().toISOString() }));
+  } catch {}
+}
+
 function logEvent(event: string, cardId: string | null, meta?: Record<string, unknown>) {
   if (store.native) return;
   fetch("/api/learning-events", {

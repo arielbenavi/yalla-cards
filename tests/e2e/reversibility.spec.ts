@@ -154,4 +154,53 @@ test.describe("reversibility — drills must not write to FSRS or self_score", (
     const after = await snapshot();
     assertUnchanged(before, after);
   });
+
+  test("daily review with the grammar table leaves FSRS tables as the review alone would", async ({ page }) => {
+    const before = await snapshot();
+
+    await login(page);
+    // The grades themselves are caught (they are the review's own business, covered elsewhere):
+    // what is checked here is that the table adds no write of its own.
+    const events: string[] = [];
+    await page.route("**/api/learning-events", (r) => {
+      events.push(r.request().postDataJSON().event);
+      return r.fulfill({ json: { ok: true } });
+    });
+    const graded = new Set<string>();
+    const reviews: object[] = [];
+    await page.route("**/api/mobile/sync", (r) => {
+      for (const x of r.request().postDataJSON().reviews ?? []) {
+        graded.add(x.card_srs_id);
+        reviews.push({ ...x, state: 2 });
+      }
+      return r.fulfill({ json: { ok: true } });
+    });
+    await page.route("**/api/mobile/deck", async (route) => {
+      const res = await route.fetch();
+      const deck = await res.json();
+      const cards = deck.cards.slice(0, 6).filter((c: { card_srs_id: string }) => !graded.has(c.card_srs_id)).map((c: { srs: object }) => ({ ...c, srs: { ...c.srs, due: new Date(Date.now() - 3600_000).toISOString(), state: 2 } }));
+      await route.fulfill({ response: res, json: { ...deck, cards, reviews } });
+    });
+    await page.route("**/api/inflection-drill", (r) =>
+      r.fulfill({ json: { sets: [{ id: "paradigm:t:m", source: "paradigm", group: "מפגש 11", title: "בדיקה", subtitle: null, slots: [{ person: "אנא", answer: "א" }, { person: "אנת", answer: "ב" }, { person: "הו", answer: "ג" }] }], total: 1, current_meeting: 11, practiced: {} } }),
+    );
+    await page.goto("/review");
+    const tip = page.getByRole("dialog").getByRole("button", { name: "סגור" });
+    if (await tip.isVisible().catch(() => false)) await tip.click();
+    await expect(page.locator(".tile.card")).toBeVisible({ timeout: 30_000 });
+    for (let i = 0; i < 3; i++) {
+      await page.getByRole("dialog").getByRole("button", { name: "סגור" }).click({ timeout: 500 }).catch(() => {});
+      await page.getByRole("button", { name: "הצג תשובה" }).click();
+      await page.getByRole("button", { name: "טוב", exact: true }).click();
+      await page.waitForTimeout(400);
+    }
+    await expect(page.getByTestId("grammar-in-review")).toBeVisible();
+    await page.getByRole("dialog").getByRole("button", { name: "סגור" }).click({ timeout: 1000 }).catch(() => {});
+    await page.getByTestId("grammar-skip").click();
+    await expect.poll(() => events).toContain("grammar_table_skipped");
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+
+    const after = await snapshot();
+    assertUnchanged(before, after);
+  });
 });
