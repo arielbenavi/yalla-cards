@@ -176,3 +176,13 @@ if a step failed.
   nikud. Plan for next time: crop one column (one subject) at 3× across all 8 rows, read the positive line
   only, and derive the negative line by rule as `insert-homework-grids-9-10.ts` does. Also: the lint's
   "every ב takes a dagesh" fired on 3 words copied as printed (the book leaves some ב plain).
+- 2026-12-01 (second pass), pp. 327–328 and 324–326: the zoomed second pass of the 20 sentences changed 12
+  words (patach read as kubbutz in מַוְצ'וּע, shuruk read as sheva+vav in בּוּצַלוּ, tsere/segol in
+  אִלְבִּנֵת, וַקֵת, מַצְלַחַה, and a lamed with sheva where the book has a patach, לַלְבַּסְבּוֹרְת). The book's lines are
+  long (~1400px): split each line into a right and a left half at 2×, stack 4–5 lines per image. For the 8×8
+  tables, what worked: find the cell grid by detecting the table lines (numpy: rows/cols where >60% / >25% of the
+  pixels are dark), crop each cell's FIRST line, stack one column (8 cells) and read it at 5×, two columns per
+  image. At 3× the dots under the letters could not be told apart (hiriq vs sheva); at 5–6× one dot vs two is
+  clear. A mark ABOVE a letter (the holam on the first ב of בֹּצְ'רֹבּ) was missed at 3×. Check the pattern against the book's
+  own earlier tables: the meeting 10 present-tense table already shows the prefixes (בְּתִ / בִּ / מְנִ for
+  i-verbs, בְּתֹ / בֹּ / מְנֹ for o-verbs).
