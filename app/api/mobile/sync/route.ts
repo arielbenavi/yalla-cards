@@ -15,11 +15,17 @@ import type { Grade } from "ts-fsrs";
 // - Older than the card's last review (it was reviewed on the web meanwhile):
 //   skipped — replaying it would rewind the schedule.
 //
+// - `replace` (a corrected grade, sent with `before`, the card's state just before the original):
+//   if the original is the card's latest review, the card goes back to `before`, the old log row
+//   is deleted and the new rating is applied at the original time. A correction whose log row
+//   already has the new rating is a re-send ("duplicate"); one for a card reviewed again since is
+//   "stale". With no original on the server yet, it is applied like any grade.
+//
 // `dry_run` computes everything and writes nothing; the app's test build uses it.
 export const maxDuration = 60;
 
-type Incoming = { card_srs_id: string; rating: Grade; reviewed_at: string };
-type Outcome = "applied" | "duplicate" | "stale" | "not_found" | "invalid";
+type Incoming = { card_srs_id: string; rating: Grade; reviewed_at: string; replace?: boolean; before?: Partial<CardSrsRow> };
+type Outcome = "applied" | "replaced" | "duplicate" | "stale" | "not_found" | "invalid";
 
 export async function POST(request: NextRequest) {
   const body = (await request.json()) as { reviews?: Incoming[]; dry_run?: boolean };
@@ -43,10 +49,48 @@ export async function POST(request: NextRequest) {
 
     const { data: seen } = await supabase
       .from("review_log")
-      .select("id")
+      .select("id, rating")
       .eq("card_srs_id", r.card_srs_id)
       .eq("reviewed_at", at.toISOString())
       .limit(1);
+    if (seen?.length && r.replace && r.before && seen[0].rating !== r.rating) {
+      const { data: row } = await supabase.from("card_srs").select("*").eq("id", r.card_srs_id).maybeSingle<CardSrsRow>();
+      if (!row) {
+        result("not_found");
+        continue;
+      }
+      if (!row.last_review || new Date(row.last_review).getTime() !== at.getTime()) {
+        result("stale");
+        continue;
+      }
+      const b = r.before;
+      const restored: CardSrsRow = {
+        ...row,
+        due: String(b.due ?? row.due),
+        stability: Number(b.stability ?? 0),
+        difficulty: Number(b.difficulty ?? 0),
+        elapsed_days: Number(b.elapsed_days ?? 0),
+        scheduled_days: Number(b.scheduled_days ?? 0),
+        learning_steps: Number(b.learning_steps ?? 0),
+        reps: Number(b.reps ?? 0),
+        lapses: Number(b.lapses ?? 0),
+        state: Number(b.state ?? 0),
+        last_review: b.last_review ?? null,
+      };
+      const { cardUpdate, logInsert } = scheduleReview(restored, r.rating, at);
+      if (!dryRun) {
+        const { error: updateError } = await supabase.from("card_srs").update(cardUpdate).eq("id", r.card_srs_id);
+        if (updateError) return NextResponse.json({ error: updateError.message, results }, { status: 500 });
+        const { error: delError } = await supabase.from("review_log").delete().eq("id", seen[0].id);
+        if (delError) return NextResponse.json({ error: delError.message, results }, { status: 500 });
+        const { error: logError } = await supabase
+          .from("review_log")
+          .insert({ card_srs_id: r.card_srs_id, ...logInsert, reviewed_at: at.toISOString() });
+        if (logError) return NextResponse.json({ error: logError.message, results }, { status: 500 });
+      }
+      result("replaced", cardUpdate.due);
+      continue;
+    }
     if (seen?.length) {
       result("duplicate");
       continue;

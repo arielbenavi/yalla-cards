@@ -203,3 +203,11 @@ body:has(.yc.embedded) main { min-height: 0; }
 .yc .feed-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .yc .feed-tools .link { margin-inline-start: auto; }
 .yc .word-tap.sel { background: #dbe6f6; border-radius: 4px; }
+
+/* ← on a graded card: the rating given is marked, the others change it */
+.yc .grades .btn.chosen,
+.yc .grades .btn.chosen:disabled {
+  opacity: 1;
+  outline: 3px solid var(--ink, #1f2a44);
+  outline-offset: 2px;
+}

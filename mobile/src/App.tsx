@@ -142,8 +142,14 @@ export default function App({
         embedded={embedded}
         adminSlot={adminSlot && ((card) => adminSlot(card, () => void runSync()))}
         onGrade={async (card, rating) => {
-          await store.grade(card, rating);
+          const at = await store.grade(card, rating);
           if (mode.kind !== "daily") setGradedNow((g) => new Set(g).add(card.card_srs_id));
+          refresh();
+          void runSync();
+          return at;
+        }}
+        onRegrade={async (before, at, rating) => {
+          await store.regrade(before, at, rating);
           refresh();
           void runSync();
         }}
@@ -320,6 +326,7 @@ function Review({
   embedded,
   adminSlot,
   onGrade,
+  onRegrade,
   onExit,
 }: {
   queue: DeckCard[];
@@ -328,7 +335,8 @@ function Review({
   mode: ReviewMode;
   embedded: boolean;
   adminSlot?: (card: DeckCard) => ReactNode;
-  onGrade: (card: DeckCard, rating: Grade) => Promise<void>;
+  onGrade: (card: DeckCard, rating: Grade) => Promise<string>;
+  onRegrade: (before: DeckCard, reviewedAt: string, rating: Grade) => Promise<void>;
   onExit: () => void;
 }) {
   // The web page reloads the queue after every grade and starts from its head;
@@ -336,8 +344,9 @@ function Review({
   const [index, setIndex] = useState(0);
   const [revealedNow, setRevealed] = useState(false);
   // The cards left behind, oldest first. A graded card has left the queue, so ←
-  // walks this trail and shows it to read; grading happens once, on the way forward.
-  const [trail, setTrail] = useState<{ card: DeckCard; rating: Grade | null }[]>([]);
+  // walks this trail and shows it with its rating, which can be changed there (regrade).
+  // A graded entry keeps the card as it was before the grade and the grade's time, so ← can fix it.
+  const [trail, setTrail] = useState<{ card: DeckCard; rating: Grade | null; at?: string }[]>([]);
   const [peek, setPeek] = useState<number | null>(null);
   const [hintUsed, setHintUsed] = useState(false);
   const [dirFlipped, setDirFlipped] = useState(false);
@@ -451,10 +460,24 @@ function Review({
   async function grade(rating: Grade) {
     if (!current || grading || peeked) return;
     setGrading(true);
-    await onGrade(current, rating);
-    setTrail((t) => [...t.filter((e) => e.card.card_srs_id !== current.card_srs_id), { card: current, rating }]);
+    const at = await onGrade(current, rating);
+    setTrail((t) => [...t.filter((e) => e.card.card_srs_id !== current.card_srs_id), { card: current, rating, at }]);
     setIndex(0);
     reset();
+    setGrading(false);
+  }
+
+  // Ariel, 1.12: going back to a graded card lets him change its rating. The correction replaces
+  // the old grade (same time), then the review goes back to the queue.
+  async function regrade(rating: Grade) {
+    if (!peeked || peeked.rating === null || !peeked.at || grading) return;
+    if (rating === peeked.rating) return;
+    setGrading(true);
+    const entry = peeked;
+    await onRegrade(entry.card, entry.at!, rating);
+    setTrail((t) => t.map((e) => (e === entry ? { ...e, rating } : e)));
+    reset();
+    setPeek(null);
     setGrading(false);
   }
 
@@ -709,8 +732,28 @@ function Review({
                   [Rating.Hard]: strings.review.hard,
                   [Rating.Good]: strings.review.good,
                   [Rating.Easy]: strings.review.easy,
-                }[peeked.rating]}`}
+                }[peeked.rating]}${peeked.at ? " · אפשר לשנות:" : ""}`}
           </p>
+          {peeked.rating !== null && peeked.at && (
+            <div className="grades" data-testid="regrade">
+              {([
+                [Rating.Again, "again", strings.review.again],
+                [Rating.Hard, "hard", strings.review.hard],
+                [Rating.Good, "good", strings.review.good],
+                [Rating.Easy, "easy", strings.review.easy],
+              ] as [Grade, string, string][]).map(([r, cls, label]) => (
+                <button
+                  key={r}
+                  className={`btn ${cls}${r === peeked.rating ? " chosen" : ""}`}
+                  disabled={grading || r === peeked.rating}
+                  aria-pressed={r === peeked.rating}
+                  onClick={() => void regrade(r)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="row">
             {peek! > 0 && (
               <button className="btn side" onClick={back}>

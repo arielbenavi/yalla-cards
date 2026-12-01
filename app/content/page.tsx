@@ -100,6 +100,12 @@ const sections: Section[] = [
     title: "סדרות בערבית",
     emoji: "📺",
     items: [
+      // The series of the video examples in Ronen's מפגש 11 slides (Ariel, 1.12)
+      { type: "playlist", name: "יאללה נח'טט'הא 2 (הכוורת) — يلّا نخططها 2", playlistId: "PL1QztFTkh_ccaqJtjeG4dqoLH3u4IRSun", note: "מכאן · שעשועון טריוויה · מהמצגת של מפגש 11" },
+      { type: "playlist", name: "יאללה נח'טט'הא — يلّا نخططها", playlistId: "PL1QztFTkh_cffjJHiTHL9U7Su5PBAoD9K", note: "מכאן · העונה הראשונה" },
+      { type: "playlist", name: "חיאת עילתנא — حياة عيلتنا (עונה 1)", playlistId: "PLsRcJmc7xsAUbR5Bho6doJP5q8kyQGVSL", note: "מצוירת פלסטינית, משפחת אבו סנד · 12 עונות ביוטיוב · מהמצגת של מפגש 11" },
+      { type: "playlist", name: "סלמא וסרי — سلمى و سري", playlistId: "PLf2h-on2YRC9P4af1x4jBniEU1N8e74lV", note: "מהמצגת של מפגש 11" },
+      { type: "playlist", name: "אולאד אלמח'תאר — أولاد المختار", playlistId: "PL-6PxoXR55oOH7_lGVMxjkTMdl7Wvn7tt", note: "רמצ'אן 2019 · מהמצגת של מפגש 11" },
       { name: "בואו לאכול איתי", url: "https://www.kan.org.il/content/kan/kan-11/p-11843/", note: "כאן 11" },
       { name: "המסעדה הגדולה", url: "https://www.kan.org.il/content/archive1/vod/p-882497/", note: "כאן" },
       { type: "playlist", name: "קרוב רחוק – קרבה ע'רבה", playlistId: "PLLttfoK87AdVUConb7o7fVRjgqwhLnQFy" },

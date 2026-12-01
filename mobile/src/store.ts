@@ -26,7 +26,10 @@ declare const __DRY_RUN__: boolean | undefined;
 export const API_BASE = typeof __API_BASE__ === "string" ? __API_BASE__ : "";
 const DRY_RUN = typeof __DRY_RUN__ === "boolean" ? __DRY_RUN__ : false;
 
-export type Pending = ReviewEvent & { rating: Grade };
+// `replace`: a correction of an earlier grade (the review's ← then a new rating). `before` is the
+// card's FSRS state just before that grade, so the old grade can be undone and the new one applied
+// at the same moment, on the phone and on the server alike.
+export type Pending = ReviewEvent & { rating: Grade; replace?: boolean; before?: DeckCard["srs"] };
 export type WordRequest = { word: string; arabic: string | null; card_id: string; sentence: string; meaning: string };
 
 type Deck = { generated_at: string; cards: DeckCard[]; reviews: ReviewEvent[]; audio: Record<string, string> };
@@ -91,6 +94,13 @@ function localCards(): DeckCard[] {
   for (const p of pending) {
     const c = byId.get(p.card_srs_id);
     if (!c) continue;
+    const at = new Date(p.reviewed_at).getTime();
+    const last = c.srs.last_review ? new Date(c.srs.last_review).getTime() : null;
+    // A correction of a grade this deck already holds: undo it, then apply the new rating
+    if (p.replace && p.before && last === at) {
+      c.srs = { ...p.before, ...scheduleReview({ ...rowOf(c), ...p.before }, p.rating, new Date(p.reviewed_at)).cardUpdate };
+      continue;
+    }
     // Already in this deck (synced before the deck was fetched): don't count it twice
     if (c.srs.last_review && new Date(c.srs.last_review).getTime() >= new Date(p.reviewed_at).getTime()) continue;
     c.srs = { ...c.srs, ...scheduleReview(rowOf(c), p.rating, new Date(p.reviewed_at)).cardUpdate };
@@ -102,9 +112,14 @@ export function snapshot(): Snapshot {
   const serverReviews = deck?.reviews ?? [];
   const known = new Set(serverReviews.map((r) => `${r.card_srs_id}|${new Date(r.reviewed_at).getTime()}`));
   const extra = pending.filter((p) => !known.has(`${p.card_srs_id}|${new Date(p.reviewed_at).getTime()}`));
+  const fixes = new Map(pending.filter((p) => p.replace).map((p) => [`${p.card_srs_id}|${new Date(p.reviewed_at).getTime()}`, p.rating]));
+  const reviews = serverReviews.map((r) => {
+    const fixed = fixes.get(`${r.card_srs_id}|${new Date(r.reviewed_at).getTime()}`);
+    return fixed ? { ...r, rating: fixed } : r;
+  });
   return {
     cards: localCards(),
-    reviews: [...serverReviews, ...extra],
+    reviews: [...reviews, ...extra],
     pending,
     syncedAt,
     hasDeck: !!deck,
@@ -132,6 +147,24 @@ export async function grade(card: DeckCard, rating: Grade) {
   pending = [
     ...pending,
     { card_srs_id: card.card_srs_id, rating, state: local.srs.state, reviewed_at: new Date().toISOString() },
+  ];
+  await writeJson("pending.json", pending);
+  return pending[pending.length - 1].reviewed_at;
+}
+
+/**
+ * Changes an earlier grade (Ariel, 1.12: going back to a card should let him fix its rating).
+ * `before` is the card as it was when it was graded. The correction keeps the original time, so
+ * the schedule is as if the new rating had been given then. Any not-yet-sent copy of the old
+ * grade is dropped; the correction itself is what goes up (the server undoes the old one if it
+ * already has it).
+ */
+export async function regrade(before: DeckCard, reviewedAt: string, rating: Grade) {
+  const at = new Date(reviewedAt).getTime();
+  const same = (p: Pending) => p.card_srs_id === before.card_srs_id && new Date(p.reviewed_at).getTime() === at;
+  pending = [
+    ...pending.filter((p) => !same(p)),
+    { card_srs_id: before.card_srs_id, rating, state: before.srs.state, reviewed_at: reviewedAt, replace: true, before: { ...before.srs } },
   ];
   await writeJson("pending.json", pending);
 }
@@ -185,16 +218,25 @@ export type SyncResult = { ok: boolean; sent: number; error?: string };
 
 /** Sends pending grades, then fetches a fresh deck. Safe to call any time; concurrent calls share one run. */
 export function sync(): Promise<SyncResult> {
-  running ??= doSync().finally(() => (running = null));
+  if (running) {
+    // A grade (or a corrected grade) made while a sync runs goes up right after it, not at the next one
+    again ??= running.then(() => {
+      again = null;
+      return sync();
+    });
+    return again;
+  }
+  running = doSync().finally(() => (running = null));
   return running;
 }
+let again: Promise<SyncResult> | null = null;
 
 async function doSync(): Promise<SyncResult> {
   void sendWordRequests();
   const sending = pending.slice();
   try {
     for (let i = 0; i < sending.length; i += 50) {
-      const chunk = sending.slice(i, i + 50).map(({ card_srs_id, rating, reviewed_at }) => ({ card_srs_id, rating, reviewed_at }));
+      const chunk = sending.slice(i, i + 50).map(({ card_srs_id, rating, reviewed_at, replace, before }) => ({ card_srs_id, rating, reviewed_at, replace, before }));
       await http("POST", "/api/mobile/sync", { reviews: chunk, dry_run: DRY_RUN });
     }
     const fresh = await http<Deck>("GET", "/api/mobile/deck");

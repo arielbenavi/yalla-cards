@@ -143,7 +143,7 @@ test("a word tapped in a sentence shows its card, and an unknown one goes to the
   expect(grades, "a key pressed with the sheet open must not grade").toBe(0);
 });
 
-test("← shows the card just graded, to read only, and skipped cards can still be graded", async ({ page }) => {
+test("← shows the card just graded with its rating (changeable), and skipped cards can still be graded", async ({ page }) => {
   await login(page);
   const at = (hours: number) => new Date(Date.now() - hours * 3600_000).toISOString();
   const [a, b, c] = [deckCard("a", "word", "بيت", at(3)), deckCard("b", "word", "باب", at(2)), deckCard("c", "word", "شباك", at(1))];
@@ -171,12 +171,13 @@ test("← shows the card just graded, to read only, and skipped cards can still 
   await expect(prompt).toHaveText("פירוש a");
   await page.getByRole("button", { name: "חזרה לתור" }).click();
 
-  // Back to the graded card: its answer is open and it cannot be graded twice
+  // Back to the graded card: its answer is open, its rating shown and marked; a new one can replace it
+  // (Ariel, 1.12; tests/e2e/review-regrade.spec.ts), but it is not graded a second time
   await previous.click();
   await expect(prompt).toHaveText("פירוש a");
   await expect(page.locator(".answer-main")).toContainText("תעתיק a");
-  await expect(page.getByTestId("peek-rating")).toHaveText("דירגת: טוב");
-  await expect(page.locator(".grades")).toHaveCount(0);
+  await expect(page.getByTestId("peek-rating")).toContainText("דירגת: טוב");
+  await expect(page.getByTestId("regrade").getByRole("button", { name: "טוב", exact: true })).toBeDisabled();
 
   await page.getByRole("button", { name: "חזרה לתור" }).click();
   await expect(prompt).toHaveText("פירוש b");
