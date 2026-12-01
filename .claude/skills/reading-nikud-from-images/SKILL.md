@@ -169,3 +169,10 @@ if a step failed.
   the recording) open beside it: search it for the board's Arabic before reading letter by letter.
   The small ש above a letter is a shadda, as in Ariel's notes. Top-left fragments with no context
   were left out.
+- 2026-12-01, pp. 327–328 (meeting 11, 20 answer sentences) and pp. 324–326 (three 8×8 tables): the
+  sentences read at 1× from 3 crops per page were legible, but I did not do the zoomed second pass, so
+  they are marked unverified. The tables were not entered: with ~190 cells, a first read at 1× cannot
+  separate hiriq/sheva/kubbutz in the stem, and rule-generated cells (stem + suffix) would be invented
+  nikud. Plan for next time: crop one column (one subject) at 3× across all 8 rows, read the positive line
+  only, and derive the negative line by rule as `insert-homework-grids-9-10.ts` does. Also: the lint's
+  "every ב takes a dagesh" fired on 3 words copied as printed (the book leaves some ב plain).
