@@ -3,7 +3,8 @@
 #   npm run check        everything
 #   npm run test:unit    unit tests only
 cd "$(git rev-parse --show-toplevel)" || exit 1
-export NVM_DIR="$HOME/.nvm"; [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh" >/dev/null && nvm use 24 >/dev/null
+export NVM_DIR="$HOME/.nvm"; if [ -s "$NVM_DIR/nvm.sh" ]; then . "$NVM_DIR/nvm.sh" >/dev/null; nvm use 24 >/dev/null; fi
+node -e 'process.exit(+process.versions.node.split(".")[0] >= 22 ? 0 : 1)' || { echo "needs Node 22 or newer, have $(node -v)"; exit 1; }
 set -eo pipefail
 unit() { for t in tests/unit/*.test.ts; do echo "· $t"; npx tsx "$t" >/tmp/yc-unit.log 2>&1 || { cat /tmp/yc-unit.log; echo "FAILED $t"; exit 1; }; done; }
 if [ "$1" = unit ]; then unit; exit 0; fi
