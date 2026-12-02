@@ -4,6 +4,11 @@ import { login } from "./helpers";
 // Ariel, 25.11: a ת→ע card with a recording showed only a huge speaker, nothing
 // to read. The front of an Arabic→Hebrew card is the transliteration, with or
 // without a recording; flipping shows the Hebrew.
+test.afterEach(async ({ page }) => {
+  // A deck fetch still in flight would otherwise fail the next test
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
 test("ת→ע card with a recording shows its transliteration, Hebrew on reveal", async ({ page }) => {
   await login(page);
 

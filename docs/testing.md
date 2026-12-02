@@ -16,7 +16,7 @@ After Vercel has deployed: `npm run check:prod`, the specs that write nothing, a
 ## What covers what
 | Area | Tests |
 |---|---|
-| Review: order, audio on flip, changing a rating after הקודם, grammar table | review-order, review-audio-prompt, review-regrade, grammar-in-review, speak-additions, ar-to-he |
+| Review: order, audio on flip, changing a rating after הקודם, grammar table, זכר/נקבה/רבים | unit/card-form, review-forms, review-order, review-audio-prompt, review-regrade, grammar-in-review, speak-additions, ar-to-he |
 | Never writes FSRS from practice | reversibility |
 | Import and recordings | import-flow, auto-clip, review-admin-range |
 | Practice and games | focused-practice, inflection-drill, possessives, forms-round, letters, picture-game |

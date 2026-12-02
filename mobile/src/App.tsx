@@ -5,6 +5,7 @@ import { strings } from "@/lib/strings";
 import { dailyQueue, laterToday, type DeckCard, type ReviewEvent } from "@/lib/daily-queue";
 import { buildExampleIndex, exampleFor } from "@/lib/deck-examples";
 import { FIX_ROUND_MAX } from "@/lib/focused-practice";
+import { pickForm } from "@/lib/card-form";
 import { FORMS_ROUND_SIZE } from "@/lib/forms-round";
 import { buildWordIndex, lookupWord, type SentenceWord } from "@/lib/word-lookup";
 import { TappableWords, WordSheet } from "./WordTap";
@@ -361,6 +362,9 @@ function Review({
   const peeked = peek === null ? null : trail[peek] ?? null;
   const current = peeked ? peeked.card : queue[safeIndex];
   const revealed = revealedNow || !!peeked;
+  // A known word shows as masculine, feminine or plural at random; the grade stays the card's own
+  const form = current ? pickForm(current) : null;
+  const varied = !!form && form.kind !== "base";
 
   const exampleIndex = useMemo(() => buildExampleIndex(cards), [cards.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const wordIndex = useMemo(() => buildWordIndex(cards), [cards.length]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -445,7 +449,8 @@ function Review({
   // tap/key handler itself, so iOS's WebView treats it as user-started audio.
   const reveal = () => {
     setRevealed(true);
-    const a = audioRef.current;
+    // The recording says the base form, so it is not played by itself for another one
+    const a = varied ? null : audioRef.current;
     if (!a) return;
     a.currentTime = 0;
     a.play().catch(() => {});
@@ -461,6 +466,7 @@ function Review({
     if (!current || grading || peeked) return;
     setGrading(true);
     const at = await onGrade(current, rating);
+    if (form && varied) logEvent("card_form_graded", current.card_id, { form: form.kind, rating });
     setTrail((t) => [...t.filter((e) => e.card.card_srs_id !== current.card_srs_id), { card: current, rating, at }]);
     setIndex(0);
     reset();
@@ -623,8 +629,8 @@ function Review({
     : current.direction;
   const translit = (
     <TappableWords
-      text={current.translit_nikud}
-      arabic={current.arabic_script}
+      text={form!.translit}
+      arabic={varied ? null : current.arabic_script}
       onTap={(word) => {
         logEvent("word_tapped", current.card_id, { word: word.text });
         setTappedWord(word);
@@ -688,11 +694,14 @@ function Review({
 
       <div className="tile card" key={current.card_srs_id}>
         {dir === "he_to_ar" ? (
-          <p className="prompt nikud">{current.hebrew_meaning}</p>
+          <p className="prompt nikud">{form!.hebrew}</p>
         ) : (
           // Ariel, 25.11: the transliteration, even when the card has a recording.
           // It used to be a lone speaker, with nothing to read until the flip.
-          <p className="prompt nikud">{revealed ? translit : current.translit_nikud}</p>
+          <p className="prompt nikud">{revealed ? translit : form!.translit}</p>
+        )}
+        {form!.label && (dir === "he_to_ar" || revealed) && (
+          <p className="form-label" data-testid="card-form">{form!.label}</p>
         )}
 
         {revealed && (
@@ -703,7 +712,10 @@ function Review({
                 {current.notes && <p className="muted">{current.notes}</p>}
               </>
             ) : (
-              <p className="answer-main nikud">{current.hebrew_meaning}</p>
+              <p className="answer-main nikud">{form!.hebrew}</p>
+            )}
+            {varied && (
+              <p className="muted nikud" data-testid="card-base">הכרטיס: {current.translit_nikud} = {current.hebrew_meaning}</p>
             )}
             {current.plural_form && current.plural_form !== "—" && (
               <p className="muted nikud" data-testid="card-plural">רבים: {current.plural_form}</p>
@@ -773,7 +785,7 @@ function Review({
       ) : !revealed ? (
         <div className="actions">
           {hintUsed && dir === "he_to_ar" && (
-            <p className="hint nikud">רמז: {buildHint(current.translit_nikud.split(/\s+/)[0])}</p>
+            <p className="hint nikud">רמז: {buildHint(form!.translit.split(/\s+/)[0])}</p>
           )}
           <div className="row">
             {trail.length > 0 && (

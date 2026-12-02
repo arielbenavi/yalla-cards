@@ -1,0 +1,156 @@
+[
+ {
+  "id": "25973c8a-5e02-411f-9154-8f76b5615df8",
+  "translit_nikud": "רִבֵּח / בִּרְבַּח",
+  "hebrew_meaning": "הרוויח, ניצח / (אני) מרוויח",
+  "plural_form": "אַרְבַּאח",
+  "plural_after": null
+ },
+ {
+  "id": "c7fcce28-7606-42c5-a884-8e6f0118e6cd",
+  "translit_nikud": "רִבֵּח",
+  "hebrew_meaning": "הרוויח",
+  "plural_form": "אַרְבַּאח",
+  "plural_after": null
+ },
+ {
+  "id": "661f56c6-beb9-42f2-b776-be8662b60aaa",
+  "translit_nikud": "סַוַּק / בִּסַוֵּק",
+  "hebrew_meaning": "שיווק / (אני) משווק",
+  "plural_form": "אַסְוַאק",
+  "plural_after": null
+ },
+ {
+  "id": "45b5c78e-3232-4fae-a225-2de0a949303c",
+  "translit_nikud": "דַחַ'ל",
+  "hebrew_meaning": "נכנס",
+  "plural_form": "דֻח'וּל",
+  "plural_after": null
+ },
+ {
+  "id": "4b7892c1-e419-4142-98af-f95d3aa5e963",
+  "translit_nikud": "פַחַצ",
+  "hebrew_meaning": "בדק",
+  "plural_form": "פֻחוּצַאת",
+  "plural_after": null
+ },
+ {
+  "id": "7f3367d5-4296-4008-b55f-fc1401c1875c",
+  "translit_nikud": "דַרַס",
+  "hebrew_meaning": "למד (to study)",
+  "plural_form": "דֻרוּס",
+  "plural_after": null
+ },
+ {
+  "id": "9ab5265e-75e8-4e36-a648-de0f65cfe66a",
+  "translit_nikud": "חַלַק",
+  "hebrew_meaning": "התגלח",
+  "plural_form": "חְלוּק",
+  "plural_after": null
+ },
+ {
+  "id": "b7f399d5-7a13-4e9a-a17c-bd60b273eb40",
+  "translit_nikud": "צַוַּת",
+  "hebrew_meaning": "הצביע (בבחירות)",
+  "plural_form": "אַצְוַאת",
+  "plural_after": null
+ },
+ {
+  "id": "d4e907b7-d2c1-43c4-aa8d-47e64de5e2ec",
+  "translit_nikud": "אַמַר",
+  "hebrew_meaning": "ציווה, פקד",
+  "plural_form": "אֻמוּר",
+  "plural_after": null
+ },
+ {
+  "id": "ddc6d6e9-d0c6-4b6f-94e9-4becc68a508f",
+  "translit_nikud": "חַגַ'ז",
+  "hebrew_meaning": "הזמין (מקום: שולחן, חדר)",
+  "plural_form": "חְג'וּזַאת",
+  "plural_after": null
+ },
+ {
+  "id": "3ccc63ba-4a77-401e-b312-d8334796abc5",
+  "translit_nikud": "חַכַּם",
+  "hebrew_meaning": "שלט/שפט",
+  "plural_form": "חֻכַּאם",
+  "plural_after": null
+ },
+ {
+  "id": "6d555b0d-b6a8-4226-8c1f-dc97b4a38a59",
+  "translit_nikud": "עַאדַתַן",
+  "hebrew_meaning": "בדרך כלל",
+  "plural_form": "עַאדַאת",
+  "plural_after": null
+ },
+ {
+  "id": "50c401fb-9951-4052-a182-53df999d8396",
+  "translit_nikud": "אַיֵּה / אַנִי؟",
+  "hebrew_meaning": "איזו? באיזו? (נ)",
+  "plural_form": "אַאיַאת",
+  "plural_after": null
+ },
+ {
+  "id": "58e6cbeb-3f0c-43e3-8520-0934a1167cfc",
+  "translit_nikud": "חַ'יר?",
+  "hebrew_meaning": "(הכל) טוב?",
+  "plural_form": "חֵ'ירַאת",
+  "plural_after": null
+ },
+ {
+  "id": "00389f9a-5a8b-45dd-9cc4-8f7674f20bef",
+  "translit_nikud": "מוֹל, מְגַ'מַּע",
+  "hebrew_meaning": "קניון",
+  "plural_form": null,
+  "plural_after": "מוֹלַאת"
+ },
+ {
+  "id": "336ca665-9eb2-4af7-8c08-e6c2f09f7290",
+  "translit_nikud": "גֻ'זְדַאן",
+  "hebrew_meaning": "ארנק",
+  "plural_form": null,
+  "plural_after": "גַ'זַאדִין"
+ },
+ {
+  "id": "4f5e4065-3a7a-4946-8e29-37764bcab902",
+  "translit_nikud": "גֻ'זְדַאן",
+  "hebrew_meaning": "ארנק",
+  "plural_form": null,
+  "plural_after": "גַ'זַאדִין"
+ },
+ {
+  "id": "4959e85a-28cb-432a-b48f-5480be62a330",
+  "translit_nikud": "זַמַאן",
+  "hebrew_meaning": "תקופה, זמן בעבר (מזמן), פעם",
+  "plural_form": null,
+  "plural_after": "אַזְמִנֵה"
+ },
+ {
+  "id": "509f7bbe-e7f5-4286-adf2-fb3e1e0e6455",
+  "translit_nikud": "גִ'סְם",
+  "hebrew_meaning": "גוף",
+  "plural_form": null,
+  "plural_after": "אַגְ'סַאם"
+ },
+ {
+  "id": "894ad261-4b90-4a57-9f19-5f8fad8947ec",
+  "translit_nikud": "גַרְסוֹן",
+  "hebrew_meaning": "מלצר",
+  "plural_form": null,
+  "plural_after": "גַרְסוֹנִיֵּה"
+ },
+ {
+  "id": "cca8b0e5-c9f2-47c8-b63b-67f439867a00",
+  "translit_nikud": "קַעְדֶה",
+  "hebrew_meaning": "ישיבה (פיזית)",
+  "plural_form": null,
+  "plural_after": "קַעְדַאת"
+ },
+ {
+  "id": "ff47a3a1-4799-43f4-b190-7176475b5d72",
+  "translit_nikud": "מֻדֶּה",
+  "hebrew_meaning": "תקופה, פרק זמן",
+  "plural_form": null,
+  "plural_after": "מֻדַד"
+ }
+]

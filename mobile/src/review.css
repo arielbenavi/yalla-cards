@@ -211,3 +211,5 @@ body:has(.yc.embedded) main { min-height: 0; }
   outline: 3px solid var(--ink, #1f2a44);
   outline-offset: 2px;
 }
+
+.yc .form-label { display: inline-block; margin: 4px auto 0; padding: 2px 12px; border-radius: 999px; border: 2px solid var(--ink); font-weight: 700; font-size: 14px; }
