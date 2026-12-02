@@ -1,0 +1,3 @@
+#!/bin/sh
+# A push goes out only when every check passes (docs/testing.md)
+exec bash "$(git rev-parse --show-toplevel)/scripts/check.sh" hook

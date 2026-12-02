@@ -13,6 +13,8 @@ SELECT id, body, tag, created_at FROM notes WHERE status = 'open' ORDER BY creat
 
 ## Testing — mandatory for interactive flows
 
+Every check before a push is one command, `npm run check` (types, unit, full Playwright, build; see `docs/testing.md`). The pre-push hook runs it. A new feature or bug fix adds its test there in the same commit.
+
 Before marking any change to inbox import, review, or recordings as done:
 ```
 npx playwright test   # all must pass; never skip/comment out

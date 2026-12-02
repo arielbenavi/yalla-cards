@@ -1,0 +1,149 @@
+[
+ {
+  "id": "02f6c633-66f9-4c3f-9cf4-d6e5ec9cb142",
+  "translit_nikud": "חַ'צֵם",
+  "hebrew_meaning": "הנחה",
+  "plural_before": null,
+  "plural": "חֻ'צוּמַאת"
+ },
+ {
+  "id": "08104719-aea3-421c-aaf3-bbf2ae44eae6",
+  "translit_nikud": "מַטְרַח",
+  "hebrew_meaning": "מקום",
+  "plural_before": null,
+  "plural": "מַטַארֵח"
+ },
+ {
+  "id": "086cbb5a-1df5-4a41-ab26-74d40b6a8af0",
+  "translit_nikud": "שַחְ'צִיֵּה",
+  "hebrew_meaning": "אישיות",
+  "plural_before": null,
+  "plural": "שַחְ'צִיַּאת"
+ },
+ {
+  "id": "17a66620-d53c-4d1b-9f7f-bd574ce3d8e9",
+  "translit_nikud": "נַגַ'אח",
+  "hebrew_meaning": "הצלחה",
+  "plural_before": null,
+  "plural": "נַגַ'אחַאת"
+ },
+ {
+  "id": "43b8c13c-b243-4588-bea2-8b0ff0e57cdf",
+  "translit_nikud": "לֵיל",
+  "hebrew_meaning": "לילה",
+  "plural_before": null,
+  "plural": "לַיַאלִי"
+ },
+ {
+  "id": "766af6bb-91d6-461b-b63b-238108b2c7c2",
+  "translit_nikud": "רִיח",
+  "hebrew_meaning": "רוח",
+  "plural_before": null,
+  "plural": "רְיַאח"
+ },
+ {
+  "id": "7a063384-4456-44bd-a97e-53ba03ad7207",
+  "translit_nikud": "שִׁי",
+  "hebrew_meaning": "דבר / משהו",
+  "plural_before": null,
+  "plural": "אַשְיַאא"
+ },
+ {
+  "id": "84da52fa-559a-4f4a-942d-948ea11a94b6",
+  "translit_nikud": "צַ'עַ'ט",
+  "hebrew_meaning": "לחץ",
+  "plural_before": null,
+  "plural": "צְ'עוּט"
+ },
+ {
+  "id": "985d8cc6-c511-4647-bc63-ce1b56ed5028",
+  "translit_nikud": "רַצִיף",
+  "hebrew_meaning": "מדרכה",
+  "plural_before": null,
+  "plural": "אַרְצִפֵה"
+ },
+ {
+  "id": "98709a8c-046c-44ff-afce-ee6f2503bf35",
+  "translit_nikud": "תֻם",
+  "hebrew_meaning": "פה",
+  "plural_before": null,
+  "plural": "תְמַאם"
+ },
+ {
+  "id": "244bee7a-bb12-43ad-9660-9571b2d2bd56",
+  "translit_nikud": "אֻסְתַאד' / אֻסְתַאד'ֵה",
+  "hebrew_meaning": "מורה, מר, פרופסור (זכר / נקבה)",
+  "plural_before": null,
+  "plural": "אַסַאתִדֵ'ה"
+ },
+ {
+  "id": "aa8169e1-f4d4-4a86-af23-c1d21bd61737",
+  "translit_nikud": "מְעַלֵּם / מְעַלְּמֵה",
+  "hebrew_meaning": "מורה / מורה (נקבה); גם הבוס",
+  "plural_before": null,
+  "plural": "מְעַלְּמִין"
+ },
+ {
+  "id": "bc505c7b-3118-4089-8ba7-50fcf6e33ba6",
+  "translit_nikud": "חַדִיקַה",
+  "hebrew_meaning": "גינה",
+  "plural_before": null,
+  "plural": "חַדַאיֵק"
+ },
+ {
+  "id": "bf6886a2-7485-4825-886e-d46d562bcaef",
+  "translit_nikud": "מַרְכַּז",
+  "hebrew_meaning": "מרכז",
+  "plural_before": null,
+  "plural": "מַרַאכֵּז"
+ },
+ {
+  "id": "c097a30e-3a0f-4a63-afc9-bff088fafe85",
+  "translit_nikud": "כַּאתֵבּ",
+  "hebrew_meaning": "כותב, סופר",
+  "plural_before": null,
+  "plural": "כֻּתַּאבּ"
+ },
+ {
+  "id": "d3332cd8-8844-4aad-a4d6-21d693ae455f",
+  "translit_nikud": "חַאלֵה",
+  "hebrew_meaning": "מצב, מקרה",
+  "plural_before": null,
+  "plural": "חַאלַאת"
+ },
+ {
+  "id": "d8c2c021-d609-4f4b-ab85-9f10d7df87dd",
+  "translit_nikud": "אַזְמֵה",
+  "hebrew_meaning": "פקק (בכביש)",
+  "plural_before": null,
+  "plural": "אַזְמַאת"
+ },
+ {
+  "id": "da4f6dfe-b2f9-4e1c-87aa-d81e00cdea86",
+  "translit_nikud": "נִסְבֵּה",
+  "hebrew_meaning": "יחס, אחוז, שיעור",
+  "plural_before": null,
+  "plural": "נִסַבּ"
+ },
+ {
+  "id": "f25b6a59-cf1a-4ad1-bba7-231971384052",
+  "translit_nikud": "שַרְט",
+  "hebrew_meaning": "תנאי",
+  "plural_before": null,
+  "plural": "שְרוּט"
+ },
+ {
+  "id": "f96c0a7b-c093-47d8-a4bb-5198ca90c4dc",
+  "translit_nikud": "תִלְפִזְיוֹן",
+  "hebrew_meaning": "טלוויזיה",
+  "plural_before": null,
+  "plural": "תַלְפִזְיוֹנַאת"
+ },
+ {
+  "id": "0a88acfd-b0a4-44f6-8901-5ec4e773cf7c",
+  "translit_nikud": "בֻּסְתַאן",
+  "hebrew_meaning": "גן",
+  "plural_before": null,
+  "plural": "בַּסַאתִין"
+ }
+]

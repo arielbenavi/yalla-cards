@@ -20,8 +20,8 @@ test("a well-formed line passes", () => {
     {
       line: "כֻּלּוֹ בִּיִסְאַל: שׁוּ בִּדַּכּ?",
       words: [
-        { ar: "كلو", he: "כולם", translit: "kullo" },
-        { ar: "بيسأل", he: "שואלים", translit: "byis'al" },
+        { ar: "كلو", he: "כולם", translit: "כֻּלּוֹ" },
+        { ar: "بيسأل", he: "שואלים", translit: "בְּיִסְאַל" },
       ],
     },
   ];
@@ -31,7 +31,7 @@ test("a well-formed line passes", () => {
 
 test("Arabic in the transliteration field is caught (the Immer defect)", () => {
   const lines: LyricLine[] = [
-    { line: "واخا فيها لهبال نبغيها", words: [{ ar: "واخا", he: "אפילו ש", translit: "wakha" }] },
+    { line: "واخا فيها لهبال نبغيها", words: [{ ar: "واخا", he: "אפילו ש", translit: "וַאחַ'א" }] },
   ];
   const issues = checkSong(lines);
   assert.equal(issues.length, 1);
@@ -43,7 +43,7 @@ test("Hebrew in the Arabic field is caught (the سوولنا defect)", () => {
   const lines: LyricLine[] = [
     {
       line: "סַוּוּלְנַא כַּאסֵת צַ'אי",
-      words: [{ ar: "סוולנא", he: "תכינו לנו", translit: "sawwulna" }],
+      words: [{ ar: "סוולנא", he: "תכינו לנו", translit: "סַוּוּלְנַא" }],
     },
   ];
   const issues = checkSong(lines);
@@ -59,7 +59,7 @@ test("an empty Arabic field is pending, not a defect", () => {
   const lines: LyricLine[] = [
     {
       line: "סַוּוּלְנַא כַּאסֵת צַ'אי",
-      words: [{ ar: "", he: "תכינו לנו", translit: "sawwulna" }],
+      words: [{ ar: "", he: "תכינו לנו", translit: "סַוּוּלְנַא" }],
     },
   ];
   const issues = checkSong(lines);
@@ -83,7 +83,7 @@ test("vocalisations and studio chatter are not reported", () => {
 
 test("English in the translation is caught — the note says no English", () => {
   const issues = checkSong([
-    { line: "כֻּלּוֹ", words: [{ ar: "كلو", he: "everyone", translit: "kullo" }] },
+    { line: "כֻּלּוֹ", words: [{ ar: "كلو", he: "everyone", translit: "כֻּלּוֹ" }] },
   ]);
   assert.equal(issues.length, 1);
   assert.match(issues[0].problem, /אנגלית/);

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
+import { HIDDEN_PROVERB_PREFIXES } from "@/lib/proverbs";
 
 /** The deck's own proverbs and expressions, for the daily proverb: cards whose meaning or note
  *  says פתגם, plus non-word cards whose note says ביטוי. Read-only. */
@@ -13,6 +14,7 @@ export async function GET() {
   const items = (data ?? [])
     .filter((c) => /פתגם/.test(`${c.notes ?? ""} ${c.hebrew_meaning}`) || c.item_type !== "word")
     .filter((c) => c.hebrew_meaning.trim() !== "פתגם היום")
+    .filter((c) => !HIDDEN_PROVERB_PREFIXES.some((p) => c.id.startsWith(p)))
     .map((c) => ({
       id: c.id,
       ar: c.arabic_script ?? "",

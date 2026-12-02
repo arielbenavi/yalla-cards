@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import WatchList from "@/components/WatchList";
 import savedPlaylists from "@/lib/playlists.json";
 
@@ -562,10 +562,13 @@ export default function ContentPage() {
 
   useEffect(() => {
     setProgressMap(loadAllProgress());
-    syncProgress().then(setProgressMap);
+    syncProgress().then((p) => { setProgressMap(p); setLoaded(true); });
   }, []);
 
-  const next = nextEpisode(progressMap);
+  // Not recomputed while a video plays: at 95% the offer would change and close the player
+  const [loaded, setLoaded] = useState(false);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const next = useMemo(() => nextEpisode(progressMap), [expandedUrl, loaded]);
   const seriesName = Object.fromEntries(
     sections.flatMap((x) => x.items).filter((i): i is PlaylistGroup => "type" in i && i.type === "playlist").map((g) => [g.playlistId, g.name])
   );
