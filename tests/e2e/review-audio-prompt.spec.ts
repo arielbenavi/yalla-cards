@@ -19,6 +19,7 @@ test("ת→ע card with a recording shows its transliteration, Hebrew on reveal"
     const card = deck.cards.find((c: { clip_path: string | null }) => c.clip_path && deck.audio[c.clip_path]);
     if (!card) return route.fulfill({ response: res });
     card.direction = "ar_to_he";
+    card.item_type = "phrase"; // a word may show in another form, whose recording does not autoplay
     card.srs = { ...card.srs, due: new Date(Date.now() - 3600_000).toISOString(), state: 2 };
     await route.fulfill({ response: res, json: { ...deck, cards: [card], reviews: [] } });
   });
@@ -57,6 +58,7 @@ test("revealing a card with a recording plays it automatically", async ({ page }
     const deck = await res.json();
     const card = deck.cards.find((c: { clip_path: string | null }) => c.clip_path && deck.audio[c.clip_path]);
     if (!card) return route.fulfill({ response: res });
+    card.item_type = "phrase"; // a word may show in another form, whose recording does not autoplay
     card.srs = { ...card.srs, due: new Date(Date.now() - 3600_000).toISOString(), state: 2 };
     await route.fulfill({ response: res, json: { ...deck, cards: [card], reviews: [] } });
   });
