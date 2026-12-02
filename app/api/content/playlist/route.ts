@@ -1,8 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import saved from "@/lib/playlists.json";
+
+// Whole series come from lib/playlists.json (scripts/fetch-playlists.ts): the RSS
+// feed below stops at 15 videos. It is the fallback for a playlist not saved yet.
 
 export async function GET(request: NextRequest) {
   const id = request.nextUrl.searchParams.get("id");
   if (!id) return NextResponse.json({ error: "missing id" }, { status: 400 });
+  const whole = (saved as Record<string, { name: string; url: string }[]>)[id];
+  if (whole?.length) return NextResponse.json({ videos: whole });
 
   try {
     const res = await fetch(

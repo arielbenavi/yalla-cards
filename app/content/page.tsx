@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import WatchList from "@/components/WatchList";
+import savedPlaylists from "@/lib/playlists.json";
 
 // ---- Types ----
 type Resource = { name: string; url: string; note?: string };
 type PlaylistGroup = { type: "playlist"; name: string; playlistId: string; note?: string };
 type SectionItem = Resource | PlaylistGroup;
 type Section = { title: string; emoji: string; items: SectionItem[] };
-type Progress = { sec: number; dur: number };
+type Progress = { sec: number; dur: number; at?: string };
 type ProgressMap = Record<string, Progress>;
 
 // ---- Data ----
@@ -189,7 +190,7 @@ function cacheProgress(all: ProgressMap) {
 
 function persistProgress(url: string, sec: number, dur: number) {
   const all = loadAllProgress();
-  all[url] = { sec, dur };
+  all[url] = { sec, dur, at: new Date().toISOString() };
   cacheProgress(all);
   void fetch("/api/content/progress", {
     method: "POST",
@@ -531,6 +532,29 @@ function WatchedCount({ items, progressMap }: { items: SectionItem[]; progressMa
   );
 }
 
+// ---- Continue the series (Ariel, 1.12: "שהאפליקציה תציע לי להמשיך מאיפה שהפסקתי") ----
+// The series last watched: its episode if unfinished, else the next unfinished one
+// in the playlist's order. Episodes come from lib/playlists.json.
+const SERIES = savedPlaylists as Record<string, Resource[]>;
+const SERIES_OF = new Map<string, { id: string; index: number }>();
+for (const [id, list] of Object.entries(SERIES))
+  list.forEach((v, index) => { if (!SERIES_OF.has(v.url)) SERIES_OF.set(v.url, { id, index }); });
+
+function nextEpisode(progressMap: ProgressMap): { id: string; video: Resource } | null {
+  const last = Object.entries(progressMap)
+    .filter(([url, p]) => SERIES_OF.has(url) && p.at && p.sec > 0)
+    .sort((a, b) => b[1].at!.localeCompare(a[1].at!))[0];
+  if (!last) return null;
+  const { id, index } = SERIES_OF.get(last[0])!;
+  const list = SERIES[id];
+  if (getPct(last[1]) < 95) return { id, video: list[index] };
+  for (let k = 1; k < list.length; k++) {
+    const v = list[(index + k) % list.length];
+    if (getPct(progressMap[v.url]) < 95) return { id, video: v };
+  }
+  return null;
+}
+
 // ---- Main page ----
 export default function ContentPage() {
   const [progressMap, setProgressMap] = useState<ProgressMap>({});
@@ -540,6 +564,11 @@ export default function ContentPage() {
     setProgressMap(loadAllProgress());
     syncProgress().then(setProgressMap);
   }, []);
+
+  const next = nextEpisode(progressMap);
+  const seriesName = Object.fromEntries(
+    sections.flatMap((x) => x.items).filter((i): i is PlaylistGroup => "type" in i && i.type === "playlist").map((g) => [g.playlistId, g.name])
+  );
 
   function handleProgress(url: string, sec: number, dur: number) {
     persistProgress(url, sec, dur);
@@ -552,6 +581,23 @@ export default function ContentPage() {
         <h1 className="text-2xl font-bold">תכנים לצפייה ולהאזנה</h1>
         <p className="text-sm text-gray-500 mt-1">המלצות R.D לחשיפה לערבית פלסטינית מדוברת</p>
       </div>
+
+      {next && (
+        <section className="flex flex-col gap-2" data-testid="continue-series">
+          <h2 className="text-base font-semibold flex items-center gap-2">
+            <span>⏯</span>
+            <span>להמשיך מאיפה שהפסקת</span>
+          </h2>
+          <p className="-mt-1 text-sm text-gray-500">{seriesName[next.id] ?? ""}</p>
+          <ResourceRow
+            item={next.video}
+            progressMap={progressMap}
+            expandedUrl={expandedUrl}
+            onExpand={setExpandedUrl}
+            onProgress={handleProgress}
+          />
+        </section>
+      )}
 
       {/* The in-app videos, the same list as /watch (Ariel, 2026-11-10), then the songs. */}
       <section className="flex flex-col gap-3">

@@ -4,9 +4,9 @@ import { supabaseAdmin } from "@/lib/supabase";
 
 // Video progress on /content, shared by every device (content_progress).
 export async function GET() {
-  const { data, error } = await supabaseAdmin().from("content_progress").select("url, sec, dur");
+  const { data, error } = await supabaseAdmin().from("content_progress").select("url, sec, dur, updated_at");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  const progress = Object.fromEntries((data ?? []).map((r) => [r.url, { sec: r.sec, dur: r.dur }]));
+  const progress = Object.fromEntries((data ?? []).map((r) => [r.url, { sec: r.sec, dur: r.dur, at: r.updated_at }]));
   return NextResponse.json({ progress });
 }
 
