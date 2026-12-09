@@ -10,7 +10,7 @@
  */
 import { config } from "dotenv";
 import { execFileSync } from "child_process";
-import { mkdtempSync, readFileSync } from "fs";
+import { existsSync, mkdtempSync, readFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { createClient } from "@supabase/supabase-js";
@@ -19,6 +19,8 @@ config({ path: ".env.local" });
 const sb = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false }, realtime: { transport: class {} as any } });
 const model = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!).getGenerativeModel({ model: "gemini-3.8-flash", generationConfig: { responseMimeType: "application/json" } });
 const DIR = "/Users/arismac/Sync/win_mac_sync/CUNI/CUNI/ARAVIT";
+const MOVIES = "/Users/arismac/Movies";
+const videoPath = (file: string) => (existsSync(join(DIR, file)) ? join(DIR, file) : join(MOVIES, file));
 const WORK = mkdtempSync(join(tmpdir(), "speakers-"));
 const TEACHERS = /ronen|רונן/i;
 const STUDENT_FACTOR = 0.6;
@@ -31,7 +33,7 @@ Copy the name exactly as written. Return JSON: {"speaker": string or null}.`;
 
 async function speakerAt(file: string, sec: number): Promise<string | null> {
   const out = join(WORK, "f.jpg");
-  execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", String(sec), "-i", join(DIR, file), "-frames:v", "1", "-vf", "scale=1400:-1", "-q:v", "4", out]);
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", String(sec), "-i", videoPath(file), "-frames:v", "1", "-vf", "scale=1400:-1", "-q:v", "4", out]);
   for (let attempt = 0; ; attempt++) {
     try {
       const r = await model.generateContent([PROMPT, { inlineData: { mimeType: "image/jpeg", data: readFileSync(out).toString("base64") } }]);
@@ -61,7 +63,10 @@ async function speakerAt(file: string, sec: number): Promise<string | null> {
     rows.push(...(data as typeof rows));
     if (!data || data.length < 1000) break;
   }
-  const todo = rows.filter((r) => r.signals?.speaker === undefined);
+  // A video that was deleted can't be read; videos still in ~/Movies go first, since they may be deleted soon
+  const inMovies = (r: { recording_id: string }) => !existsSync(join(DIR, fileOf.get(r.recording_id)!));
+  const todo = rows.filter((r) => r.signals?.speaker === undefined && existsSync(videoPath(fileOf.get(r.recording_id)!)))
+    .sort((a, b) => Number(inMovies(b)) - Number(inMovies(a)));
   console.log(`${rows.length} pending from class recordings, ${todo.length} to read`);
   if (!APPLY) process.exit(0);
   const tally: Record<string, number> = {};
