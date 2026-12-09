@@ -41,7 +41,7 @@ More detail, only when needed:
    - Capacitor needs Node 22 or newer. `mobile/reinstall-daily.sh` runs Node 24.
 5. **Pushing:** `git push` runs all the checks in [testing.md](testing.md) (`.githooks/pre-push`), about the length of the full Playwright suite; `npm run check` first makes the push itself fast. Vercel deploys from main.
 6. **Content:**
-   - chatifai, the course bot that checks nikud, is down. Everything new goes in with `chatifai_verified=false`.
+   - chatifai, the course bot that checks nikud, is gone for good (Ariel, 8.12). MuFeed and the book are the checks now. Everything new goes in with `chatifai_verified=false`.
    - Never copy song lyrics from the web.
    - Never make up nikud or Arabic from general knowledge. Mark it "משוער" or open a note.
 7. **Transliteration convention:**
@@ -61,7 +61,7 @@ More detail, only when needed:
     - The daily queue takes 40 new cards a day.
 
 ## 3. Done (latest first)
-- **7.12: Preply Roa K. 6 (5.12.26).** New lesson, 27 cards (`scripts/insert-roa-6-lesson-2026-12-05.ts`), from Ariel's screen recording (`~/Movies/roa preply 5-12-26.mp4`): Roa's canvas page 10, the talk about his AI picture (university, restaurant), and canvas page 9 (an earlier lesson that had no cards). Audio by Groq Whisper is poor (comes out as MSA), so the canvas frames are the main source. Nikud from the MuFeed backup where it has the word, else marked משוער. 8.12 check: MuFeed backup confirms the rest; fixed יִלִּי→יַלִּי (sentence) and חַסַּאס noted as MuFeed. chatifai not checked: app.chatifai.io gives a certificate (privacy) error in Chrome; rerun with nikud-only questions (lesson words) when it loads. Skipped as existing: רֻחְנַא, שַׁדֵּה (the deck has it as לחץ; MuFeed says card game). The proverb אִלְאִיד מַא בִּתְזַקֵּף לַחַאלְהַא was already in the deck. Ariel's homework sentences in the Preply chat were not made into cards.
+- **7.12: Preply Roa K. 6 (5.12.26).** New lesson, 27 cards (`scripts/insert-roa-6-lesson-2026-12-05.ts`), from Ariel's screen recording (`~/Movies/roa preply 5-12-26.mp4`): Roa's canvas page 10, the talk about his AI picture (university, restaurant), and canvas page 9 (an earlier lesson that had no cards). Audio by Groq Whisper is poor (comes out as MSA), so the canvas frames are the main source. Nikud from the MuFeed backup where it has the word, else marked משוער. 8.12 check: MuFeed backup confirms the rest; fixed יִלִּי→יַלִּי (sentence) and חַסַּאס noted as MuFeed. chatifai is gone for good, so no chatifai check. Skipped as existing: רֻחְנַא, שַׁדֵּה (the deck has it as לחץ; MuFeed says card game). The proverb אִלְאִיד מַא בִּתְזַקֵּף לַחַאלְהַא was already in the deck. Ariel's homework sentences in the Preply chat were not made into cards.
 - **7.12: private MuFeed Mac app** started in its own session (BAMA = Build Any Mac App), new repo `~/Sync/win_mac_sync/dev/mufeed-mac`, reads `~/Backups/mufeed-2026-12-02` offline. MuFeed media (643 recordings, 359 videos, 1.3GB) is in the backup.
 - **1.12: change a rating after going back (הקודם).** On a graded card the peek now shows the four grades, the given one marked; another one replaces it (Ariel). The correction keeps the original time and carries `before` (the card's state before that grade): on the phone `store.regrade` drops any unsent copy of the old grade and adds a `replace` entry that `localCards` applies on top of `before`; on the server `/api/mobile/sync` puts `card_srs` back to `before`, deletes the old `review_log` row and applies the new rating at the same time, only if that grade is still the card's latest ("stale" otherwise; a re-send is "duplicate"). `store.sync()` called while a sync runs now queues one more run, so a grade made meanwhile goes up right away. Tests: `tests/e2e/review-regrade.spec.ts` (UI, and the server in dry run); `speak-additions` updated. Full suite: 73 passed, 3 flaky, the one failure was that old test.
 - **1.12: the series from the מפגש 11 slides in תכנים** ("סדרות בערבית"): יאללה נח'טט'הא 1 and 2 (מכאן), חיאת עילתנא season 1 (12 on YouTube), סלמא וסרי, אולאד אלמח'תאר, as YouTube playlists (progress per episode is kept as before; "continue where I stopped" and offline are an open idea note).
@@ -146,7 +146,7 @@ More detail, only when needed:
 ## 5. Next, in order
 - **Grammar table in the daily review + meeting 11 book practice:** spec [grammar-in-review.md](grammar-in-review.md), handed to a Sonnet session 1.12.
 - **Meeting 9 recording:** Ariel is about halfway through; add what he sends to lesson "מפגש 9" (`scripts/insert-meeting-9-oral.ts` pattern).
-- **Open notes from 24.11:** a chatifai-checked paradigm for אִשְתַרַא / יִשְתְרִי (verbs live in `verb_conjugations`, not cards); chatifai check of meeting 10's 22 cards; idea: particles (בַּעֵד מַא, קַבֵּל מַא, עַשַאן…) should recur more often.
+- **Open notes from 24.11:** a MuFeed-checked paradigm for אִשְתַרַא / יִשְתְרִי (verbs live in `verb_conjugations`, not cards); MuFeed check of meeting 10's 22 cards; idea: particles (בַּעֵד מַא, קַבֵּל מַא, עַשַאן…) should recur more often.
 - **MuFeed differences:** `docs/mufeed-review-2026-11-20.md` (250 left unchanged, mostly conventions; the 68 letter ones were reviewed with Ariel).
 - **About 17.12: run `npx tsx scripts/forms-report.ts` and show Ariel** (סבב צורות beta; how to read it is in the script's header). If it says not enough data, run it again 3 weeks later.
 - **תרגול יומי** (spec [practice-daily.md](practice-daily.md), approved 11.11): one button at the top of תרגול, a 10-minute session of short mixed rounds from the current meeting (inflections, translation both ways, a dialogue), say-then-reveal, audio from class clips, streak. Ready for Sonnet.
@@ -165,7 +165,7 @@ More detail, only when needed:
    - Import 10–20 short clips from videosinarabic (permission given; embedding is blocked, so download).
    - "קטע היום" at the end of the daily review.
    - Attach the video clip to the card it came from.
-5. **chatifai checks when it is back:**
+5. **Unverified cards (chatifai is gone; check them against MuFeed and the book instead):**
    - All the unverified cards: רים פרג', מפגש 7, oral meeting 4.11, pp. 87–98, 304–305, Preply Roa (1 and 2), the cards added from videos, the 7 smoking cards (7.11).
    - The situation "שיר שאני אוהב".
 6. **Deck typos waiting for Ariel's approval:** אִלְחַאּ' מַעַכּ, גֹ'וֹז, דַפַעְת עַן חַאלי.
