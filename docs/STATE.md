@@ -136,7 +136,7 @@ More detail, only when needed:
   - "תכנים": missing playlists added, plus food and series sections.
 
 ## 4. Running / waiting
-- **Groq transcripts of the 9.12 imports:** `auto-clip.ts --hear` was slowed by 429 rate limits on 9.12 (מפגש 10 1 done). Rerun it, then `auto-clip.ts --write`. Today's video is gone, so `clip-speakers.ts` skips that recording; speakers are in the Gemini transcript.
+- **9.12 imports, done:** Groq transcripts for all 4 (מפגש 10 1, מפגש 10 2, roa preply, מפגש בעל פה 2026-12-09), `auto-clip --write` (2306 of 2697 clipless cards have a candidate), `clip-speakers --apply` finished after network-failure reruns; 306 clips left unread (no video, e.g. 9.12 whose video was deleted).
 - **Class clips:** transcription done 10.11 (77/77 recordings), `auto-clip.ts --write` done: 4015 clips proposed, 3120 still pending review. `clip-speakers.ts --apply` (who speaks, from the video) stopped on a network timeout (fetch failed) on 10.11. It is safe to rerun and skips what it already read:
     ```bash
     npx tsx scripts/clip-speakers.ts --apply

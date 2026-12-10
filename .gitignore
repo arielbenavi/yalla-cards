@@ -50,6 +50,10 @@ backups/
 /mobile/build
 /mobile/*.p8
 
+# Speak app teardown notes (local only)
+/Speak-notes/
+
 # graphify knowledge graph (local)
 /graphify-out/
 scripts/mufeed/*.json
+scripts/mufeed/__pycache__/
