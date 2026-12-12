@@ -9,13 +9,17 @@ import { WordSheet } from "@/mobile/src/WordTap";
 import { AddWordSheet, PhraseSheet } from "../watch/sheets";
 import "@/mobile/src/review.css";
 
+type Cue = { s: number; e: number; from: number; to: number };
 type Post = {
-  id: string; post_id: string; author: string; author_name: string | null; url: string | null;
+  id: string; platform: string; post_id: string; author: string; author_name: string | null; url: string | null;
   posted_at: string | null; ar: string; translit: string | null; he: string | null; words: FeedWord[]; hidden: boolean;
+  media_slug: string | null; media_url: string | null; cues: Cue[] | null; embed_url: string | null;
 };
 type Layer = "ar" | "translit" | "he";
 type Span = { from: number; to: number };
 type AddState = "adding" | "added" | "existing" | "failed";
+
+const PLATFORM: Record<string, string> = { x: "ב־X", instagram: "באינסטגרם", facebook: "בפייסבוק", whatsapp: "במקור" };
 
 const LAYERS: { key: Layer; label: string }[] = [
   { key: "ar", label: "ערבית" },
@@ -24,7 +28,8 @@ const LAYERS: { key: Layer; label: string }[] = [
 ];
 
 /**
- * Social posts in spoken Palestinian Arabic (X first). Arabic only by default; each post can show its
+ * Social posts in spoken Palestinian Arabic (X, and reels and clips from Ariel's WhatsApp group). A clip of ours
+ * plays here and marks the words of the line being spoken; a reel plays in its own player. Arabic only by default; each post can show its
  * transliteration or Hebrew. Tapping a word shows its meaning and card, more words make a phrase, and
  * either can become an unverified card, the same as on /watch. Reads the deck, never writes FSRS.
  */
@@ -39,6 +44,7 @@ export default function FeedPage() {
   const [saved, setSaved] = useState<Set<string>>(() => new Set());
   const [added, setAdded] = useState<Record<string, AddState>>({});
   const [isAdmin, setIsAdmin] = useState(false);
+  const [now, setNow] = useState<Record<string, number>>({});
   const [wordIndex, setWordIndex] = useState<WordIndex>(() => buildWordIndex([]));
   const storeRef = useRef<typeof import("@/mobile/src/store") | null>(null);
 
@@ -61,6 +67,15 @@ export default function FeedPage() {
 
   const on = (p: Post, l: Layer) => shown[p.id]?.[l] ?? layers[l];
   const toggle = (p: Post, l: Layer) => setShown((s) => ({ ...s, [p.id]: { ...s[p.id], [l]: !on(p, l) } }));
+  // Index range of the words in the line being spoken now, for a clip of ours
+  const live = (p: Post) => {
+    const t = now[p.id];
+    return t == null ? null : (p.cues?.find((c) => t >= c.s && t < c.e) ?? null);
+  };
+  const cls = (p: Post, i: number) => {
+    const c = live(p);
+    return `word-tap ${inSpan(tapped, span, p, i) ? "sel" : ""} ${c && i >= c.from && i <= c.to ? "now" : ""}`;
+  };
   const word = (w: FeedWord): SentenceWord => ({ text: w.t, arabic: w.ar });
 
   const tap = (post: Post, at: number) => {
@@ -80,7 +95,7 @@ export default function FeedPage() {
     const res = await fetch("/api/watch/add-card", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ word: text, arabic, meaning, sentence: post.translit, source: `X @${post.author}`, seen }),
+      body: JSON.stringify({ word: text, arabic, meaning, sentence: post.translit, source: `${post.platform === "x" ? "X" : post.platform} @${post.author}`, seen }),
     }).catch(() => null);
     const body = res?.ok ? await res.json() : null;
     const state: AddState = !body ? "failed" : body.existing ? "existing" : "added";
@@ -127,34 +142,63 @@ export default function FeedPage() {
                 <bdi className="muted small" dir="ltr">@{p.author}</bdi>
                 {p.posted_at && <span className="muted small">{new Date(p.posted_at).toLocaleDateString("he-IL")}</span>}
               </div>
-              {on(p, "ar") && (
+              {p.media_url && (
+                <video
+                  className="feed-video"
+                  data-testid="feed-video"
+                  src={p.media_url}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  onTimeUpdate={(e) => {
+                    const t = e.currentTarget.currentTime;
+                    setNow((n) => ({ ...n, [p.id]: t }));
+                  }}
+                />
+              )}
+              {p.embed_url && (
+                <iframe
+                  className={`feed-embed ${p.platform}`}
+                  data-testid="feed-embed"
+                  src={p.embed_url}
+                  title={p.he ?? p.author}
+                  loading="lazy"
+                  allow="autoplay; encrypted-media; picture-in-picture; web-share"
+                  allowFullScreen
+                />
+              )}
+              {!p.words.length && p.he && <p className="watch-he">{p.he}</p>}
+              {on(p, "ar") && p.words.length > 0 && (
                 <p className="ar watch-ar" dir="rtl">
                   {p.words.length
                     ? p.words.map((w, i) => (
                         <span key={i}>
                           {i > 0 && " "}
-                          <button type="button" className={`word-tap ${inSpan(tapped, span, p, i) ? "sel" : ""}`} onClick={() => tap(p, i)}>{w.ar}</button>
+                          <button type="button" className={cls(p, i)} onClick={() => tap(p, i)}>{w.ar}</button>
                         </span>
                       ))
                     : p.ar}
                 </p>
               )}
-              {on(p, "translit") && (
+              {on(p, "translit") && p.words.length > 0 && (
                 <p className="nikud watch-translit" dir="rtl">
                   {p.words.map((w, i) => (
                     <span key={i}>
                       {i > 0 && " "}
-                      <button type="button" className={`word-tap ${inSpan(tapped, span, p, i) ? "sel" : ""}`} onClick={() => tap(p, i)}>{w.t}</button>
+                      <button type="button" className={cls(p, i)} onClick={() => tap(p, i)}>{w.t}</button>
                     </span>
                   ))}
                 </p>
               )}
-              {on(p, "he") && p.he && <p className="watch-he">{p.he}</p>}
+              {on(p, "he") && p.words.length > 0 && p.he && <p className="watch-he">{p.he}</p>}
               <div className="feed-tools">
+                {p.words.length > 0 && <>
                 <button className={`chip ${on(p, "translit") ? "on" : ""}`} onClick={() => toggle(p, "translit")}>תעתיק</button>
                 <button className={`chip ${on(p, "he") ? "on" : ""}`} onClick={() => toggle(p, "he")}>עברית</button>
                 {!layers.ar && <button className={`chip ${on(p, "ar") ? "on" : ""}`} onClick={() => toggle(p, "ar")}>ערבית</button>}
-                {p.url && <a className="link small" href={p.url} target="_blank" rel="noreferrer">ב־X</a>}
+                </>}
+                {p.media_slug && <Link className="link small" href={`/watch/${p.media_slug}`}>כתוביות שורה־שורה</Link>}
+                {p.url && <a className="link small" href={p.url} target="_blank" rel="noreferrer">{PLATFORM[p.platform] ?? "במקור"}</a>}
               </div>
             </li>
           ))}

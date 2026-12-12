@@ -203,6 +203,10 @@ body:has(.yc.embedded) main { min-height: 0; }
 .yc .feed-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .yc .feed-tools .link { margin-inline-start: auto; }
 .yc .word-tap.sel { background: #dbe6f6; border-radius: 4px; }
+.yc .word-tap.now { background: #fdf0c2; border-radius: 4px; }
+.yc .feed-video { width: 100%; max-height: 70vh; border-radius: 10px; background: #000; }
+.yc .feed-embed { width: 100%; max-width: 360px; aspect-ratio: 9 / 16; border: 0; border-radius: 10px; align-self: center; background: var(--line); }
+.yc .feed-embed.instagram { aspect-ratio: auto; height: 640px; }
 
 /* ← on a graded card: the rating given is marked, the others change it */
 .yc .grades .btn.chosen,
