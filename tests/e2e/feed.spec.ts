@@ -29,9 +29,9 @@ test("feed: Arabic first, reveal layers, tap a word into a phrase", async ({ pag
   expect(errors).toEqual([]);
 });
 
-// Videos from the WhatsApp group: our own clip plays in the post and marks the words of the line
-// being spoken; a reel shows in its own player with its Hebrew description.
-test("feed: a clip marks the spoken line, a reel shows embedded", async ({ page }) => {
+// Videos from the WhatsApp group: our own clip plays clean; "כתוביות" shows the line spoken now, and it
+// follows playback. A reel shows in its own player with its Hebrew description.
+test("feed: a clip shows its line only with subtitles on, a reel shows embedded", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.setViewportSize({ width: 390, height: 760 });
@@ -40,18 +40,28 @@ test("feed: a clip marks the spoken line, a reel shows embedded", async ({ page 
 
   const clip = page.getByTestId("feed-post").filter({ has: page.getByTestId("feed-video") }).first();
   await expect(clip).toBeVisible({ timeout: 15000 });
-  await expect(clip.locator(".watch-ar .word-tap.now")).toHaveCount(0);
+  await expect(clip.locator(".watch-ar, .watch-translit, .watch-he")).toHaveCount(0);
+  await expect(clip.getByRole("button", { name: "תעתיק" })).toHaveCount(0);
+
+  await clip.getByRole("button", { name: "כתוביות" }).click();
+  const first = await clip.locator(".watch-ar").innerText();
+  expect(first.length).toBeGreaterThan(0);
   // Playwright's Chromium can't decode H.264, so the test sets the playback time itself
-  await clip.getByTestId("feed-video").evaluate((v: HTMLVideoElement) => {
-    Object.defineProperty(v, "currentTime", { get: () => 1, configurable: true });
+  const seek = (t: number) => clip.getByTestId("feed-video").evaluate((v: HTMLVideoElement, t) => {
+    Object.defineProperty(v, "currentTime", { get: () => t, configurable: true });
     v.dispatchEvent(new Event("timeupdate"));
-  });
-  await expect(clip.locator(".watch-ar .word-tap.now").first()).toBeVisible({ timeout: 10000 });
-  await expect(clip.getByRole("link", { name: "כתוביות שורה־שורה" })).toHaveAttribute("href", /^\/watch\/wa-/);
+  }, t);
+  await seek(9);
+  await expect(clip.locator(".watch-ar")).not.toHaveText(first);
+  await clip.getByRole("button", { name: "עברית" }).click();
+  await expect(clip.locator(".watch-he")).not.toBeEmpty();
+  await clip.getByRole("button", { name: "כתוביות" }).click();
+  await expect(clip.locator(".watch-ar, .watch-he")).toHaveCount(0);
+  await expect(clip.getByRole("link", { name: "לעמוד הצפייה" })).toHaveAttribute("href", /^\/watch\/wa-/);
 
   const reel = page.getByTestId("feed-post").filter({ has: page.getByTestId("feed-embed") }).first();
   await expect(reel.getByTestId("feed-embed")).toHaveAttribute("src", /(instagram|facebook)\.com/);
-  await expect(reel.locator(".watch-he")).not.toBeEmpty();
+  await expect(reel.locator(".feed-caption")).not.toBeEmpty();
   await expect(reel.locator(".watch-ar")).toHaveCount(0);
   expect(errors).toEqual([]);
 });

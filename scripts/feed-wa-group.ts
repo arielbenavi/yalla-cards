@@ -29,12 +29,12 @@ export const embedUrl = (platform: string, url: string) =>
 (async () => {
   const built = clips.map((c) => {
     const words: { ar: string; t: string; he: string }[] = [];
-    const cues: { s: number; e: number; from: number; to: number }[] = [];
-    for (const [s, e, ar, t, , gl] of c.lines) {
+    const cues: { s: number; e: number; from: number; to: number; he: string }[] = [];
+    for (const [s, e, ar, t, he, gl] of c.lines) {
       const a = ar.replace(/[؟?]/g, "").split(/\s+/), tt = t.split(/\s+/), g = gl.split(" / ");
       if (a.length !== tt.length || a.length !== g.length) throw new Error(`${c.slug} ${s}: ${a.length} ar, ${tt.length} translit, ${g.length} meanings`);
       if (/[ً-ْ]/.test(t)) throw new Error(`${c.slug} ${s}: Arabic marks in Hebrew-letter text`);
-      cues.push({ s, e, from: words.length, to: words.length + a.length - 1 });
+      cues.push({ s, e, from: words.length, to: words.length + a.length - 1, he });
       a.forEach((w, i) => words.push({ ar: w, t: tt[i], he: g[i] }));
     }
     return { c, words, cues };

@@ -9,7 +9,7 @@ import { WordSheet } from "@/mobile/src/WordTap";
 import { AddWordSheet, PhraseSheet } from "../watch/sheets";
 import "@/mobile/src/review.css";
 
-type Cue = { s: number; e: number; from: number; to: number };
+type Cue = { s: number; e: number; from: number; to: number; he?: string };
 type Post = {
   id: string; platform: string; post_id: string; author: string; author_name: string | null; url: string | null;
   posted_at: string | null; ar: string; translit: string | null; he: string | null; words: FeedWord[]; hidden: boolean;
@@ -29,7 +29,8 @@ const LAYERS: { key: Layer; label: string }[] = [
 
 /**
  * Social posts in spoken Palestinian Arabic (X, and reels and clips from Ariel's WhatsApp group). A clip of ours
- * plays here and marks the words of the line being spoken; a reel plays in its own player. Arabic only by default; each post can show its
+ * plays clean, like any video; its button "כתוביות" shows the line spoken now (Arabic, then transliteration or
+ * Hebrew on request). A reel plays in its own player. A text post is Arabic only by default; each can show its
  * transliteration or Hebrew. Tapping a word shows its meaning and card, more words make a phrase, and
  * either can become an unverified card, the same as on /watch. Reads the deck, never writes FSRS.
  */
@@ -45,6 +46,7 @@ export default function FeedPage() {
   const [added, setAdded] = useState<Record<string, AddState>>({});
   const [isAdmin, setIsAdmin] = useState(false);
   const [now, setNow] = useState<Record<string, number>>({});
+  const [subs, setSubs] = useState<Record<string, boolean>>({});
   const [wordIndex, setWordIndex] = useState<WordIndex>(() => buildWordIndex([]));
   const storeRef = useRef<typeof import("@/mobile/src/store") | null>(null);
 
@@ -65,17 +67,26 @@ export default function FeedPage() {
     });
   }, []);
 
-  const on = (p: Post, l: Layer) => shown[p.id]?.[l] ?? layers[l];
+  // A clip's text layers show only with its subtitles on, and then Arabic leads like a text post
+  const on = (p: Post, l: Layer) => (p.media_url && !subs[p.id] ? false : shown[p.id]?.[l] ?? layers[l]);
   const toggle = (p: Post, l: Layer) => setShown((s) => ({ ...s, [p.id]: { ...s[p.id], [l]: !on(p, l) } }));
   // Index range of the words in the line being spoken now, for a clip of ours
   const live = (p: Post) => {
     const t = now[p.id];
     return t == null ? null : (p.cues?.find((c) => t >= c.s && t < c.e) ?? null);
   };
-  const cls = (p: Post, i: number) => {
-    const c = live(p);
-    return `word-tap ${inSpan(tapped, span, p, i) ? "sel" : ""} ${c && i >= c.from && i <= c.to ? "now" : ""}`;
+  // Word indexes to show: the whole post, or for a clip the line spoken now (the first line before it plays)
+  const range = (p: Post) => {
+    if (!p.media_url || !p.cues?.length) return { from: 0, to: p.words.length - 1, he: p.he };
+    const t = now[p.id];
+    const c = live(p) ?? (t == null || t < p.cues[0].s ? p.cues[0] : null);
+    return c ? { from: c.from, to: c.to, he: c.he ?? null } : null;
   };
+  const shownWords = (p: Post) => {
+    const r = range(p);
+    return r ? p.words.map((w, i) => ({ w, i })).filter(({ i }) => i >= r.from && i <= r.to) : [];
+  };
+  const cls = (p: Post, i: number) => `word-tap ${inSpan(tapped, span, p, i) ? "sel" : ""}`;
   const word = (w: FeedWord): SentenceWord => ({ text: w.t, arabic: w.ar });
 
   const tap = (post: Post, at: number) => {
@@ -167,37 +178,38 @@ export default function FeedPage() {
                   allowFullScreen
                 />
               )}
-              {!p.words.length && p.he && <p className="watch-he">{p.he}</p>}
+              {!p.words.length && p.he && <p className="feed-caption">{p.he}</p>}
               {on(p, "ar") && p.words.length > 0 && (
                 <p className="ar watch-ar" dir="rtl">
-                  {p.words.length
-                    ? p.words.map((w, i) => (
-                        <span key={i}>
-                          {i > 0 && " "}
-                          <button type="button" className={cls(p, i)} onClick={() => tap(p, i)}>{w.ar}</button>
-                        </span>
-                      ))
-                    : p.ar}
+                  {shownWords(p).map(({ w, i }, k) => (
+                    <span key={i}>
+                      {k > 0 && " "}
+                      <button type="button" className={cls(p, i)} onClick={() => tap(p, i)}>{w.ar}</button>
+                    </span>
+                  ))}
                 </p>
               )}
               {on(p, "translit") && p.words.length > 0 && (
                 <p className="nikud watch-translit" dir="rtl">
-                  {p.words.map((w, i) => (
+                  {shownWords(p).map(({ w, i }, k) => (
                     <span key={i}>
-                      {i > 0 && " "}
+                      {k > 0 && " "}
                       <button type="button" className={cls(p, i)} onClick={() => tap(p, i)}>{w.t}</button>
                     </span>
                   ))}
                 </p>
               )}
-              {on(p, "he") && p.words.length > 0 && p.he && <p className="watch-he">{p.he}</p>}
+              {on(p, "he") && p.words.length > 0 && range(p)?.he && <p className="watch-he">{range(p)!.he}</p>}
               <div className="feed-tools">
-                {p.words.length > 0 && <>
+                {p.media_url && p.words.length > 0 && (
+                  <button className={`chip ${subs[p.id] ? "on" : ""}`} onClick={() => setSubs((x) => ({ ...x, [p.id]: !x[p.id] }))}>כתוביות</button>
+                )}
+                {p.words.length > 0 && (!p.media_url || subs[p.id]) && <>
                 <button className={`chip ${on(p, "translit") ? "on" : ""}`} onClick={() => toggle(p, "translit")}>תעתיק</button>
                 <button className={`chip ${on(p, "he") ? "on" : ""}`} onClick={() => toggle(p, "he")}>עברית</button>
                 {!layers.ar && <button className={`chip ${on(p, "ar") ? "on" : ""}`} onClick={() => toggle(p, "ar")}>ערבית</button>}
                 </>}
-                {p.media_slug && <Link className="link small" href={`/watch/${p.media_slug}`}>כתוביות שורה־שורה</Link>}
+                {p.media_slug && <Link className="link small" href={`/watch/${p.media_slug}`}>לעמוד הצפייה</Link>}
                 {p.url && <a className="link small" href={p.url} target="_blank" rel="noreferrer">{PLATFORM[p.platform] ?? "במקור"}</a>}
               </div>
             </li>
