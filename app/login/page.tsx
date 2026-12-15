@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabaseAuthBrowser } from "@/lib/supabase-auth-browser";
 import { IN_APP_UA } from "@/lib/nav";
+import { HANDOFF_TTL_MS, newNonce } from "@/lib/auth-handoff";
 
 function LoginForm() {
   const router = useRouter();
@@ -12,6 +13,7 @@ function LoginForm() {
   const [error, setError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [oauthError, setOauthError] = useState(false);
   // The password (admin cookie) is for the Playwright tests and scripts only;
   // Ariel signs in with Google, which also makes him admin (lib/auth.ts).
   const showAdminForm = searchParams.get("password") === "1";
@@ -39,6 +41,8 @@ function LoginForm() {
   }
 
   const unauthorizedError = searchParams.get("error") === "unauthorized";
+  // A failed Google return used to land on a bare login page with no word.
+  const failedError = oauthError || ["oauth_failed", "missing_code"].includes(searchParams.get("error") ?? "");
 
   async function handleGoogleLogin() {
     setGoogleLoading(true);
@@ -54,31 +58,44 @@ function LoginForm() {
   }
 
   // Inside the iPhone app Google refuses the embedded web view, so the sign-in
-  // runs in the system's Safari sheet and comes back through the app's URL scheme
-  // (Info.plist CFBundleURLTypes; allowed in Supabase Auth's redirect URLs). The
-  // PKCE verifier stays in this web view's cookies, so /auth/callback finishes it
-  // here exactly as on the website.
+  // runs in the system's Safari sheet. Google returns the sheet to /auth/phone
+  // over https, which leaves the one-time code under a random nonce; this page
+  // polls for it and finishes at /auth/callback here, where the PKCE verifier
+  // is. Until 15.12 the sheet came back through il.ariel.yalla://, which stopped
+  // reaching the app once it ran inside LiveContainer, and the app was locked
+  // out. The scheme listener stays as a second way back.
   async function googleInApp(from: string) {
     const [{ Browser }, { App }] = await Promise.all([import("@capacitor/browser"), import("@capacitor/app")]);
+    const nonce = newNonce();
     const { data, error } = await supabaseAuthBrowser().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `il.ariel.yalla://auth?next=${encodeURIComponent(from)}`, skipBrowserRedirect: true },
+      options: { redirectTo: `${window.location.origin}/auth/phone?nonce=${nonce}`, skipBrowserRedirect: true },
     });
     if (error || !data.url) {
       setGoogleLoading(false);
+      setOauthError(true);
       return;
     }
-    const sub = await App.addListener("appUrlOpen", async ({ url }) => {
-      const back = new URL(url);
-      const code = back.searchParams.get("code");
-      const next = back.searchParams.get("next") || from;
+    let done = false;
+    const finish = async (code: string | null) => {
+      if (done) return;
+      done = true;
       await sub.remove();
       await Browser.close().catch(() => {});
       location.href = code
-        ? `/auth/callback?code=${encodeURIComponent(code)}&next=${encodeURIComponent(next)}`
+        ? `/auth/callback?code=${encodeURIComponent(code)}&next=${encodeURIComponent(from)}`
         : "/login?error=oauth_failed";
-    });
+    };
+    const sub = await App.addListener("appUrlOpen", ({ url }) => finish(new URL(url).searchParams.get("code")));
     await Browser.open({ url: data.url });
+    const until = Date.now() + HANDOFF_TTL_MS;
+    while (!done && Date.now() < until) {
+      await new Promise((r) => setTimeout(r, 1500));
+      const res = await fetch(`/api/auth/handoff?nonce=${nonce}`, { cache: "no-store" }).catch(() => null);
+      const code = res?.ok ? (await res.json()).code : null;
+      if (code) return finish(code);
+    }
+    if (!done) finish(null);
   }
 
   return (
@@ -94,6 +111,12 @@ function LoginForm() {
       {unauthorizedError && (
         <p className="text-red-600 text-sm bg-red-50 border border-red-200 rounded px-3 py-2 text-right">
           החשבון הזה לא מאושר לגישה לאפליקציה.
+        </p>
+      )}
+
+      {failedError && (
+        <p data-testid="login-failed" className="text-red-600 text-sm bg-red-50 border border-red-200 rounded px-3 py-2 text-right">
+          הכניסה עם Google לא הושלמה. נסה שוב.
         </p>
       )}
 

@@ -9,6 +9,7 @@ import { AUTH_COOKIE, isValidAuthCookie } from "@/lib/auth";
 const PUBLIC = [
   "/login",
   "/auth/callback",
+  "/auth/phone", // the iPhone sign-in handoff, opened in Safari without a session
   "/manifest.webmanifest",
   "/icon-192.png",
   "/icon-512.png",

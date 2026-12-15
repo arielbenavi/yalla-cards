@@ -11,8 +11,13 @@ the daily review (`app/page.tsx` spots it by the `YallaApp` user agent).
   `limitsNavigationsToAppBoundDomains`). Before the worker exists, the bundled
   copy of the same review loads instead (`server.errorPath`).
 - **Sign-in:** Google, in the system Safari sheet (Google refuses embedded web
-  views), back through `il.ariel.yalla://` (Info.plist `CFBundleURLTypes`,
-  allowed in Supabase Auth's redirect URLs). See `app/login/page.tsx`.
+  views). Google returns the sheet to `https://…/auth/phone?nonce=…`, which
+  stores the code (table `auth_handoff`, migration 0039); the app polls
+  `/api/auth/handoff` and finishes at `/auth/callback` in the web view, where
+  the PKCE verifier is. The old return through `il.ariel.yalla://` (Info.plist
+  `CFBundleURLTypes`) stays as a second way back, but inside LiveContainer it
+  does not reach the app, which locked Ariel out (9–15.12). See
+  `app/login/page.tsx`.
 - `server.url` must stay the bare origin: Capacitor opens in Safari any address
   that doesn't start with it.
 
