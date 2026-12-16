@@ -30,9 +30,24 @@ export function inOrder<T extends { name: string }>(list: T[]): T[] {
   if (nums.length < 2 || nums.length < list.length * 0.6) return list;
   let down = 0, up = 0;
   for (let i = 1; i < nums.length; i++) nums[i].n < nums[i - 1].n ? down++ : nums[i].n > nums[i - 1].n && up++;
-  return down > up ? [...list].reverse() : list;
+  const ordered = down > up ? [...list].reverse() : list;
+  // A list that mostly goes up can still hold one episode out of place (תפצ'לו ע(א)לעשא:
+  // 8, 9, 7, 10). When no number repeats, the numbered episodes are sorted in their own
+  // places; a promo or other unnumbered video stays where it was.
+  // Dates are left alone: a wrong year in one title (05.01.2018 for 2019) would move it.
+  if (nums.some((x) => x.date)) return ordered;
+  const keys = ordered.map((v) => episodeNumber(v.name)?.n ?? null);
+  const numbered = keys.filter((k) => k !== null);
+  if (new Set(numbered).size !== numbered.length) return ordered;
+  const slots = keys.flatMap((k, i) => (k === null ? [] : [i]));
+  const sorted = slots.map((i) => ordered[i]).sort((a, b) => episodeNumber(a.name)!.n - episodeNumber(b.name)!.n);
+  const out = [...ordered];
+  slots.forEach((i, j) => (out[i] = sorted[j]));
+  return out;
 }
 
+if (process.argv[1]?.endsWith("fetch-playlists.ts")) main();
+function main() {
 const ids = [...new Set([...fs.readFileSync("app/content/page.tsx", "utf8").matchAll(/playlistId: "([^"]+)"/g)].map((m) => m[1]))];
 const before: Record<string, { name: string; url: string }[]> = fs.existsSync("lib/playlists.json") ? JSON.parse(fs.readFileSync("lib/playlists.json", "utf8")) : {};
 const out: Record<string, { name: string; url: string }[]> = {};
@@ -53,3 +68,4 @@ for (const id of ids) {
 }
 fs.writeFileSync("lib/playlists.json", JSON.stringify(out));
 console.log("playlists", Object.keys(out).length);
+}
