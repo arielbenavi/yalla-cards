@@ -53,6 +53,9 @@ export default function BrowsePage() {
   const [selectedSrsIds, setSelectedSrsIds] = useState<Set<string>>(new Set());
   const [togglingIds, setTogglingIds] = useState<Set<string>>(new Set());
   const [bulkLoading, setBulkLoading] = useState(false);
+  // card_srs ids pushed into today's daily queue and not yet reviewed (daily_push)
+  const [pushedIds, setPushedIds] = useState<Set<string>>(new Set());
+  const [pushBusy, setPushBusy] = useState(false);
   const [markedWords, setMarkedWords] = useState<Set<number>>(new Set());
   const [isAdmin, setIsAdmin] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -65,6 +68,9 @@ export default function BrowsePage() {
     fetch("/api/lessons")
       .then((r) => r.json())
       .then((d) => setLessons(d.lessons ?? []));
+    fetch("/api/review/push")
+      .then((r) => r.json())
+      .then((d) => setPushedIds(new Set(d.ids ?? [])));
     fetch("/api/auth/me")
       .then((r) => r.json())
       .then((d) => setIsAdmin(Boolean(d.isAdmin)));
@@ -199,6 +205,33 @@ export default function BrowsePage() {
         next.delete(card.id);
         return next;
       });
+    }
+  }
+
+  /** The card_srs row that goes into the daily queue: he_to_ar when there is one. */
+  function primarySrs(card: BrowseCard): string | null {
+    const rows = card.card_srs ?? [];
+    return (rows.find((s) => s.direction === "he_to_ar") ?? rows[0])?.id ?? null;
+  }
+
+  /** Push cards into (or take them out of) today's daily queue. FSRS untouched. */
+  async function setPushed(srsIds: string[], on: boolean) {
+    if (!srsIds.length) return;
+    setPushBusy(true);
+    try {
+      const res = await fetch("/api/review/push", {
+        method: on ? "POST" : "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ card_srs_ids: srsIds }),
+      });
+      if (res.ok)
+        setPushedIds((prev) => {
+          const next = new Set(prev);
+          for (const id of srsIds) if (on) next.add(id); else next.delete(id);
+          return next;
+        });
+    } finally {
+      setPushBusy(false);
     }
   }
 
@@ -353,6 +386,25 @@ export default function BrowsePage() {
                   {card.self_score != null && (
                     <span className={`h-2 w-2 rounded-full flex-shrink-0 ${SCORE_DOT_COLORS[card.self_score - 1]}`} />
                   )}
+                  {(() => {
+                    const srsId = primarySrs(card);
+                    if (!srsId) return null;
+                    const pushed = pushedIds.has(srsId);
+                    return (
+                      <button
+                        data-testid="push-today"
+                        aria-pressed={pushed}
+                        disabled={pushBusy}
+                        onClick={() => setPushed([srsId], !pushed)}
+                        title={pushed ? "בחזרה היומית של היום, ראשון בתור — לחץ להוציא" : "הקפץ לחזרה היומית של היום"}
+                        className={`flex-shrink-0 rounded-full border px-2 py-1 text-xs font-medium transition-colors disabled:opacity-50 ${
+                          pushed ? "bg-amber-500 border-amber-500 text-white" : "text-gray-600 border-gray-300 dark:text-gray-300 dark:border-gray-600"
+                        }`}
+                      >
+                        {pushed ? "✓ ביומי" : "⬆ ליומי"}
+                      </button>
+                    );
+                  })()}
                   {/* ar_to_he toggle switch */}
                   <button
                     role="switch"
@@ -383,6 +435,31 @@ export default function BrowsePage() {
               );
             })}
           </div>
+          {/* Push every listed card into today's daily queue */}
+          {cards.length > 0 && (() => {
+            const ids = cards.map(primarySrs).filter((x): x is string => !!x);
+            const waiting = ids.filter((id) => !pushedIds.has(id));
+            return waiting.length > 0 ? (
+              <button
+                data-testid="push-all-today"
+                onClick={() => setPushed(waiting, true)}
+                disabled={pushBusy}
+                title="מכניס את כל הכרטיסים ברשימה לראש החזרה היומית של היום"
+                className="w-full rounded-xl bg-amber-500 py-3 text-base font-bold text-white disabled:opacity-50"
+              >
+                {pushBusy ? "מקפיץ…" : `⬆ הקפץ ליומי את כל המסוננים (${waiting.length})`}
+              </button>
+            ) : (
+              <button
+                data-testid="unpush-all-today"
+                onClick={() => setPushed(ids, false)}
+                disabled={pushBusy}
+                className="w-full rounded-xl border border-amber-500 py-3 text-base font-medium text-amber-700 dark:text-amber-300 disabled:opacity-50"
+              >
+                {`✓ כולם ביומי — הוצא (${ids.length})`}
+              </button>
+            );
+          })()}
           {/* Bulk action: visible only when a filter is active and multiple cards */}
           {filterActive && cards.length > 1 && (
             <button

@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { Rating, State } from "@/lib/fsrs";
 import { config } from "@/lib/config";
 import { pickNew, spreadLong, isLong } from "@/lib/daily-queue";
+import { pendingPushes } from "@/lib/daily-push";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -160,6 +161,21 @@ export async function GET(request: Request) {
 
     // Sentences spread among the words, due and new each in their own run (lib/daily-queue.ts)
     rows = [...spreadLong(dueRows ?? [], textOf), ...spreadLong(newRows ?? [], textOf)];
+
+    // Cards pushed to today from the general review come first, until reviewed
+    // after the push (lib/daily-push.ts). They are extra: the new-card allowance
+    // and the due list stay as they are. Easy-today still wins.
+    const { ids: pushedIds, error: pushError } = await pendingPushes(supabase);
+    if (pushError) return NextResponse.json({ error: pushError }, { status: 500 });
+    const pushed = pushedIds.filter((id) => !easyTodayIds.includes(id));
+    if (pushed.length) {
+      const { data: pushedRows, error: pErr } = await supabase.from("card_srs").select(cardSelect).in("id", pushed);
+      if (pErr) return NextResponse.json({ error: pErr.message }, { status: 500 });
+      const byId = new Map((pushedRows ?? []).map((r) => [r.id, r]));
+      const first = pushed.map((id) => byId.get(id)).filter((r): r is NonNullable<typeof r> => !!r);
+      const pushedSet = new Set(pushed);
+      rows = [...first, ...rows.filter((r) => !pushedSet.has(r.id))];
+    }
   }
 
   const withAudioUrl = await Promise.all(
