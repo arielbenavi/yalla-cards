@@ -186,3 +186,6 @@ if a step failed.
   clear. A mark ABOVE a letter (the holam on the first ב of בֹּצְ'רֹבּ) was missed at 3×. Check the pattern against the book's
   own earlier tables: the meeting 10 present-tense table already shows the prefixes (בְּתִ / בִּ / מְנִ for
   i-verbs, בְּתֹ / בֹּ / מְנֹ for o-verbs).
+- 2026-12-19, pp. 190–216 and 329–333 (meetings 12–13) and 16 typed slides: 4 full-width bands per page at 1.35× were
+  legible, tables of pp. 329–330 included (clean print). Typed slides at 1500px wide, stacked 2–3 per image: the second
+  read changed nothing, so one careful read is enough for typed slides, not for book scans.

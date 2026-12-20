@@ -1,11 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { strings } from "@/lib/strings";
 import DailyTip from "@/components/DailyTip";
+import ReviewSwitch from "@/components/ReviewSwitch";
 import AudioRangeEditor, { AudioRangeEditButton } from "@/components/AudioRangeEditor";
 import type { DeckCard } from "@/lib/daily-queue";
 import type { ReviewMode } from "@/mobile/src/App";
@@ -39,11 +39,7 @@ function ReviewPageInner() {
     <>
       <DailyTip />
       {/* The general review left the tab bar (2026-11-10) and opens from here. */}
-      {mode.kind === "daily" && (
-        <Link href="/browse" className="mx-auto mt-1 text-xs text-gray-400 underline-offset-4 hover:underline">
-          {strings.nav.browse} ←
-        </Link>
-      )}
+      {mode.kind === "daily" && <ReviewSwitch active="daily" />}
       <ReviewApp
         embedded
         mode={mode}

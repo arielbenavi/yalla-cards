@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { strings } from "@/lib/strings";
@@ -9,6 +9,12 @@ import { TabIcon } from "@/lib/nav-icons";
 
 // The menu itself (order, sections) lives in lib/nav.ts, shared with the iPhone app.
 const allSecondary: NavLink[] = navGroups.flatMap((g) => g.links);
+
+/** Marks the tab the moment it is tapped, before its page is ready. */
+function Pending() {
+  const { pending } = useLinkStatus();
+  return <span aria-hidden className={`absolute inset-x-4 top-0 h-0.5 rounded-full bg-blue-600 ${pending ? "animate-pulse" : "opacity-0"}`} />;
+}
 
 export default function NavBar() {
   const pathname = usePathname();
@@ -50,8 +56,8 @@ export default function NavBar() {
   return (
     <>
       {/* Top bar: the full menu on wide screens, just the name on phones. */}
-      {/* Top padding for the status bar in the iPhone app and the home-screen icon (0 elsewhere). */}
-      <nav className="flex items-center justify-between gap-6 border-b border-gray-200 bg-white/80 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] backdrop-blur md:px-6">
+      {/* The status bar of the iPhone app is cleared by the body (app/layout.tsx); adding it here too doubled the gap. */}
+      <nav className="flex items-center justify-between gap-6 border-b border-gray-200 bg-white/80 px-4 py-3 backdrop-blur md:px-6">
         <Link href="/review" className="shrink-0 text-xl font-bold tracking-tight text-gray-900">
           {strings.appName}
         </Link>
@@ -88,10 +94,11 @@ export default function NavBar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`flex h-16 flex-col items-center justify-center gap-1 text-[11px] ${
+                className={`relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] ${
                   isActive(link.href) ? "font-bold text-black" : "text-gray-500"
                 }`}
               >
+                <Pending />
                 <span className="relative">
                   <TabIcon href={link.href} />
                   {link.href === "/practice" && practiceStale && (

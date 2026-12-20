@@ -559,14 +559,16 @@ function nextEpisode(progressMap: ProgressMap): { id: string; video: Resource } 
 export default function ContentPage() {
   const [progressMap, setProgressMap] = useState<ProgressMap>({});
   const [expandedUrl, setExpandedUrl] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<"" | "local" | "server">("");
 
   useEffect(() => {
-    setProgressMap(loadAllProgress());
-    syncProgress().then((p) => { setProgressMap(p); setLoaded(true); });
+    // This device's cache first, so "continue" is in place before the server answers
+    const local = loadAllProgress();
+    if (Object.keys(local).length) { setProgressMap(local); setLoaded("local"); }
+    syncProgress().then((p) => { setProgressMap(p); setLoaded("server"); });
   }, []);
 
   // Not recomputed while a video plays: at 95% the offer would change and close the player
-  const [loaded, setLoaded] = useState(false);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const next = useMemo(() => nextEpisode(progressMap), [expandedUrl, loaded]);
   const seriesName = Object.fromEntries(
@@ -579,7 +581,7 @@ export default function ContentPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8 flex flex-col gap-8" dir="rtl">
+    <div className="w-full max-w-2xl mx-auto px-4 py-8 flex flex-col gap-8" dir="rtl">
       <div>
         <h1 className="text-2xl font-bold">תכנים לצפייה ולהאזנה</h1>
         <p className="text-sm text-gray-500 mt-1">המלצות R.D לחשיפה לערבית פלסטינית מדוברת</p>

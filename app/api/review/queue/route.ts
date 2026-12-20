@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
+import { signRecordings } from "@/lib/signed-urls";
 import { Rating, State } from "@/lib/fsrs";
 import { config } from "@/lib/config";
 import { pickNew, spreadLong, isLong } from "@/lib/daily-queue";
@@ -80,11 +81,19 @@ export async function GET(request: Request) {
     const startOfDay = new Date();
     startOfDay.setHours(0, 0, 0, 0);
 
-    const { data: newTodayRows } = await supabase
-      .from("review_log")
-      .select("card_srs:card_srs(card:cards(translit_nikud))")
-      .eq("state", State.New)
-      .gte("reviewed_at", startOfDay.toISOString());
+    const [{ data: newTodayRows }, { data: easyTodayRows }] = await Promise.all([
+      supabase
+        .from("review_log")
+        .select("card_srs:card_srs(card:cards(translit_nikud))")
+        .eq("state", State.New)
+        .gte("reviewed_at", startOfDay.toISOString()),
+      // Cards rated Easy today (in any review mode) are skipped to avoid same-day double-review
+      supabase
+        .from("review_log")
+        .select("card_srs_id")
+        .eq("rating", Rating.Easy)
+        .gte("reviewed_at", startOfDay.toISOString()),
+    ]);
     const newDoneToday = newTodayRows?.length ?? 0;
     // Long (sentence) cards already introduced today count against the day's long share
     const longNewToday = (newTodayRows ?? []).filter((r) => {
@@ -95,12 +104,6 @@ export async function GET(request: Request) {
 
     const remainingNewAllowance = Math.max(0, config.newCardsPerDay - newDoneToday);
 
-    // Cards rated Easy today (in any review mode) are skipped to avoid same-day double-review
-    const { data: easyTodayRows } = await supabase
-      .from("review_log")
-      .select("card_srs_id")
-      .eq("rating", Rating.Easy)
-      .gte("reviewed_at", startOfDay.toISOString());
     const easyTodayIds = (easyTodayRows ?? []).map((r) => r.card_srs_id);
 
     const textOf = (row: { card: unknown }) => {
@@ -178,17 +181,11 @@ export async function GET(request: Request) {
     }
   }
 
-  const withAudioUrl = await Promise.all(
-    rows.map(async (row) => {
-      const card = Array.isArray(row.card) ? row.card[0] : row.card;
-
-      let audioUrl: string | null = null;
-      if (card?.clip_path) {
-        const { data } = await supabase.storage
-          .from("recordings")
-          .createSignedUrl(card.clip_path, 60 * 10);
-        audioUrl = data?.signedUrl ?? null;
-      }
+  const cardOf = (row: (typeof rows)[number]) => (Array.isArray(row.card) ? row.card[0] : row.card);
+  const audio = await signRecordings(supabase, rows.map((r) => cardOf(r)?.clip_path), 60 * 10);
+  const withAudioUrl = rows.map((row) => {
+      const card = cardOf(row);
+      const audioUrl = (card?.clip_path && audio.get(card.clip_path)) || null;
 
       return {
         card_srs_id: row.id,
@@ -208,8 +205,7 @@ export async function GET(request: Request) {
         // ordering that only exists inside the handler cannot be tested.
         self_score: (card as { self_score?: number | null })?.self_score ?? null,
       };
-    })
-  );
+  });
 
   return NextResponse.json({
     cards: withAudioUrl,

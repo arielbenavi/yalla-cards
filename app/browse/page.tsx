@@ -6,6 +6,7 @@ import { strings } from "@/lib/strings";
 import { groupLessons, lessonLabel, type Lesson } from "@/lib/lessons";
 import { PronunciationGuide } from "@/components/PronunciationGuide";
 import AudioRangeEditor, { AudioRangeEditButton } from "@/components/AudioRangeEditor";
+import ReviewSwitch from "@/components/ReviewSwitch";
 import { browseRank, type FocusedMastery } from "@/lib/focused-practice";
 
 type CardSrs = { id: string; direction: "he_to_ar" | "ar_to_he" };
@@ -35,21 +36,37 @@ const SCORE_LABELS = ["שוב", "קשה", "טוב", "קל"];
 const SCORE_COLORS = ["bg-red-600", "bg-orange-500", "bg-green-600", "bg-blue-600"];
 const SCORE_DOT_COLORS = ["bg-red-500", "bg-orange-400", "bg-green-500", "bg-blue-500"];
 
+// What was on screen when Ariel left, kept in memory while the app is open, so
+// coming back from another tab shows the same card at once. Past KEEP_MS the
+// cards load again (with the same filters). Audio links last four hours.
+type Kept = {
+  at: number; cards: BrowseCard[]; total: number; lessons: Lesson[]; q: string; lessonId: string;
+  itemType: string; scoreFilter: string; index: number; listMode: boolean; dirFlipped: boolean;
+};
+const KEEP_MS = 30 * 60_000;
+let kept: Kept | null = null;
+
 export default function BrowsePage() {
   const router = useRouter();
-  const [cards, setCards] = useState<BrowseCard[]>([]);
-  const [lessons, setLessons] = useState<Lesson[]>([]);
-  const [q, setQ] = useState("");
-  const [lessonId, setLessonId] = useState("");
-  const [itemType, setItemType] = useState("");
+  const [start] = useState(() => kept);
+  const [startFresh] = useState(() => !!kept && Date.now() - kept.at < KEEP_MS);
+  const fresh = useRef(startFresh);
+  const loadedAt = useRef(start?.at ?? 0);
+  const [cards, setCards] = useState<BrowseCard[]>(start?.cards ?? []);
+  const [total, setTotal] = useState(start?.total ?? 0);
+  const [lessons, setLessons] = useState<Lesson[]>(start?.lessons ?? []);
+  const [q, setQ] = useState(start?.q ?? "");
+  const [lessonId, setLessonId] = useState(start?.lessonId ?? "");
+  const [itemType, setItemType] = useState(start?.itemType ?? "");
   // Opens on what is still worth practicing: never tagged, or tagged שוב.
-  const [scoreFilter, setScoreFilter] = useState("todo");
-  const [loading, setLoading] = useState(false);
-  const [index, setIndex] = useState(0);
+  const [scoreFilter, setScoreFilter] = useState(start?.scoreFilter ?? "todo");
+  const [loading, setLoading] = useState(!startFresh);
+  const [failed, setFailed] = useState(false);
+  const [index, setIndex] = useState(start?.index ?? 0);
   const [revealed, setRevealed] = useState(false);
-  const [dirFlipped, setDirFlipped] = useState(false);
+  const [dirFlipped, setDirFlipped] = useState(start?.dirFlipped ?? false);
   const [selectMode, setSelectMode] = useState(false);
-  const [listMode, setListMode] = useState(false);
+  const [listMode, setListMode] = useState(start?.listMode ?? false);
   const [selectedSrsIds, setSelectedSrsIds] = useState<Set<string>>(new Set());
   const [togglingIds, setTogglingIds] = useState<Set<string>>(new Set());
   const [bulkLoading, setBulkLoading] = useState(false);
@@ -62,7 +79,9 @@ export default function BrowsePage() {
   const [editStart, setEditStart] = useState("");
   const [editEnd, setEditEnd] = useState("");
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Only the answer to the latest search counts; an earlier one may arrive after it
+  const searchId = useRef(0);
+  const lastQ = useRef(q);
 
   useEffect(() => {
     fetch("/api/lessons")
@@ -77,13 +96,23 @@ export default function BrowsePage() {
   }, []);
 
   const search = useCallback(async (query: string, lesson: string, type: string, sc: string) => {
+    const id = ++searchId.current;
     setLoading(true);
+    setFailed(false);
     const params = new URLSearchParams();
     if (query) params.set("q", query);
     if (lesson) params.set("lesson_id", lesson);
     if (type) params.set("item_type", type);
     if (sc) params.set("score", sc);
-    const data = await fetch(`/api/browse?${params}`).then((r) => r.json());
+    const data = await fetch(`/api/browse?${params}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+    if (id !== searchId.current) return;
+    if (!data) {
+      setFailed(true);
+      setLoading(false);
+      return;
+    }
     // Sort: שוב(1) first, then unrated, then קשה(2) טוב(3) קל(4).
     // Focused-practice results nudge within that — a card failing in focused
     // practice surfaces sooner, a consistently solid one is pushed back — but
@@ -92,20 +121,37 @@ export default function BrowsePage() {
     const sorted = (data.cards ?? []).slice().sort((a: BrowseCard, b: BrowseCard) =>
       browseRank(a.self_score, a.focused ?? EMPTY) - browseRank(b.self_score, b.focused ?? EMPTY)
     );
+    loadedAt.current = Date.now();
     setCards(sorted);
+    setTotal(data.total ?? sorted.length);
     setIndex(0);
     setRevealed(false);
     setLoading(false);
   }, []);
 
   useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => search(q, lessonId, itemType, scoreFilter), 300);
+    if (fresh.current) return; // back within KEEP_MS: the kept cards are already on screen
     // Reset selection when filters change so stale checkmarks don't linger
     setSelectedSrsIds(new Set());
+    // Wait for a pause only while typing; a page load or a filter searches at once
+    const typing = lastQ.current !== q;
+    lastQ.current = q;
+    const t = setTimeout(() => search(q, lessonId, itemType, scoreFilter), typing ? 300 : 0);
+    return () => clearTimeout(t);
   }, [q, lessonId, itemType, scoreFilter, search]);
+  // Declared after the search effect: only its first run may be skipped
+  useEffect(() => {
+    const t = setTimeout(() => { fresh.current = false; }, 0);
+    return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    if (loading || failed) return;
+    kept = { at: loadedAt.current, cards, total, lessons, q, lessonId, itemType, scoreFilter, index, listMode, dirFlipped };
+  }, [loading, failed, cards, total, lessons, q, lessonId, itemType, scoreFilter, index, listMode, dirFlipped]);
 
   const current = cards[index];
+  const countLabel = total > cards.length ? `${cards.length} החדשים מתוך ${total} כרטיסים` : `${cards.length} כרטיסים`;
   const cardSrs = current?.card_srs?.[0] ?? null;
 
   // Effective prompt direction: global flip XORs with per-card direction
@@ -290,14 +336,9 @@ export default function BrowsePage() {
   }
 
   return (
+    <>
+    <ReviewSwitch active="general" />
     <div className="flex flex-col flex-1 p-4 gap-3 pb-[calc(env(safe-area-inset-bottom)+1rem)] max-w-3xl mx-auto w-full">
-      {/* Back button */}
-      <button
-        onClick={() => router.back()}
-        className="self-start text-sm text-gray-500 hover:text-gray-800 flex items-center gap-1"
-      >
-        ← חזרה
-      </button>
       {/* Filters row 1 */}
       <div className="flex gap-2 flex-wrap">
         <select value={lessonId} onChange={(e) => setLessonId(e.target.value)} className="border rounded px-3 py-2 text-sm">
@@ -366,19 +407,26 @@ export default function BrowsePage() {
 
       {loading ? (
         <div className="flex flex-1 items-center justify-center text-gray-500">{strings.common.loading}</div>
+      ) : failed ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 text-gray-500">
+          הכרטיסים לא נטענו
+          <button onClick={() => search(q, lessonId, itemType, scoreFilter)} className="rounded-xl border px-4 py-2 text-sm">
+            לנסות שוב
+          </button>
+        </div>
       ) : cards.length === 0 ? (
         <div className="flex flex-1 items-center justify-center text-gray-500">{strings.browse.noResults}</div>
       ) : listMode ? (
         /* ── ar_to_he list view ── */
         <div className="flex flex-col flex-1 gap-2 overflow-hidden">
-          <div className="text-sm text-gray-500 text-center">{cards.length} כרטיסים (הדלק ← לתרגול ערבית→עברית)</div>
+          <div className="text-sm text-gray-500 text-center">{countLabel} (הדלק ← לתרגול ערבית→עברית)</div>
           <div className="flex-1 overflow-y-auto divide-y border rounded-xl">
             {cards.map((card) => {
               const arToHeRow = card.card_srs?.find((s) => s.direction === "ar_to_he") ?? null;
               const isOn = arToHeRow !== null;
               const isToggling = togglingIds.has(card.id);
               return (
-                <div key={card.id} className="flex items-center gap-3 px-4 py-3">
+                <div key={card.id} className="flex items-center gap-3 px-4 py-3 [contain-intrinsic-size:auto_64px] [content-visibility:auto]">
                   <span className="flex-1 min-w-0">
                     <span className="block font-medium nikud-text text-sm leading-tight">{card.hebrew_meaning}</span>
                     <span className="block text-xs text-gray-500 nikud-text truncate">{card.translit_nikud}</span>
@@ -479,7 +527,7 @@ export default function BrowsePage() {
             {selectedSrsIds.size > 0 ? (
               <span className="font-semibold text-purple-700 dark:text-purple-300">{selectedSrsIds.size} נבחרו</span>
             ) : (
-              <span className="text-gray-500">{cards.length} כרטיסים — סמן כדי לבחור</span>
+              <span className="text-gray-500">{countLabel} — סמן כדי לבחור</span>
             )}
           </div>
           <div className="flex-1 overflow-y-auto divide-y border rounded-xl">
@@ -489,7 +537,7 @@ export default function BrowsePage() {
               return (
                 <label
                   key={card.id}
-                  className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors ${
+                  className={`flex items-center gap-3 px-4 py-3 [contain-intrinsic-size:auto_64px] [content-visibility:auto] cursor-pointer transition-colors ${
                     checked ? "bg-purple-50 dark:bg-purple-950" : "hover:bg-gray-50 dark:hover:bg-gray-900"
                   }`}
                 >
@@ -525,6 +573,7 @@ export default function BrowsePage() {
         <>
           <div className="text-sm text-gray-500 text-center">
             <bdi>{index + 1}</bdi> / <bdi>{cards.length}</bdi>
+            {total > cards.length && <span data-testid="browse-total"> (החדשים מתוך <bdi>{total}</bdi>)</span>}
           </div>
 
           <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
@@ -690,5 +739,6 @@ export default function BrowsePage() {
         />
       )}
     </div>
+    </>
   );
 }

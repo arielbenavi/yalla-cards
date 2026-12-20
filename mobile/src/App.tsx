@@ -14,7 +14,7 @@ import { PAIRS } from "@/components/PronunciationGuide";
 import { navGroups, primaryNav } from "@/lib/nav";
 import { TabIcon } from "@/lib/nav-icons";
 import InflectionBoard from "@/components/InflectionBoard";
-import { GRAMMAR_IN_REVIEW, grammarPositions, pickGrammarSet, type GrammarCache, type GrammarSet } from "@/lib/grammar-in-review";
+import { GRAMMAR_IN_REVIEW, GRAMMAR_MIN_GAP, grammarPositions, pickGrammarSet, type GrammarCache, type GrammarSet } from "@/lib/grammar-in-review";
 
 // The prompt hint: the first letter or two of the answer
 function buildHint(word: string): string {
@@ -400,8 +400,7 @@ function Review({
     if (formsOffered) logEvent("forms_round_offered", null, { size: FORMS_ROUND_SIZE });
   }, [formsOffered]);
 
-  // One grammar table about the middle of the daily review (and a second near the end of a long
-  // one). The tables come with the queue and are cached next to it, so it works offline; with no
+  // Grammar tables spread through the daily review (lib/grammar-in-review.ts says how many). The tables come with the queue and are cached next to it, so it works offline; with no
   // cache nothing shows. Logs to learning_events only, never FSRS (docs/grammar-in-review.md).
   const grammarOn = GRAMMAR_IN_REVIEW && mode.kind === "daily" && !store.native;
   const [grammarCache, setGrammarCache] = useState<GrammarCache | null>(() => (grammarOn ? readGrammarCache() : null));
@@ -431,8 +430,9 @@ function Review({
     const day = readGrammarDay();
     const at = grammarPositions(dayTotal)[day.shown];
     if (at === undefined || doneToday < at) return;
-    const set = pickGrammarSet(grammarCache, day.ids, readGrammarSeen());
-    writeGrammarDay({ ...day, shown: day.shown + 1, ids: set ? [...day.ids, set.id] : day.ids });
+    if (day.last !== undefined && doneToday - day.last < GRAMMAR_MIN_GAP) return;
+    const set = pickGrammarSet(grammarCache, day.ids, readGrammarSeen(), Math.random, day.shown);
+    writeGrammarDay({ ...day, shown: day.shown + 1, last: doneToday, ids: set ? [...day.ids, set.id] : day.ids });
     if (!set) return;
     markGrammarSeen(set.id);
     logEvent("grammar_table_shown", null, { paradigm: set.id, position: doneToday });
@@ -911,7 +911,7 @@ function readGrammarSeen(): Record<string, string> {
   }
 }
 const GRAMMAR_DAY_KEY = "yc-grammar-day";
-type GrammarDay = { day: string; shown: number; ids: string[] };
+type GrammarDay = { day: string; shown: number; ids: string[]; /** cards done when the last one appeared */ last?: number };
 function readGrammarDay(): GrammarDay {
   const day = new Date().toLocaleDateString("en-CA");
   try {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 import { focusedMastery } from "@/lib/focused-practice";
+import { signRecordings } from "@/lib/signed-urls";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -14,7 +15,7 @@ export async function GET(request: NextRequest) {
 
   let query = supabase
     .from("cards")
-    .select("id, hebrew_meaning, translit_nikud, arabic_script, item_type, notes, plural_form, clip_path, lesson_id, self_score, audio_start_sec, audio_end_sec, recording_id, lessons(title, date), card_srs(id, direction)")
+    .select("id, hebrew_meaning, translit_nikud, arabic_script, item_type, notes, plural_form, clip_path, lesson_id, self_score, audio_start_sec, audio_end_sec, recording_id, lessons(title, date), card_srs(id, direction)", { count: "exact" })
     .order("created_at", { ascending: false })
     .limit(1000);
 
@@ -43,7 +44,10 @@ export async function GET(request: NextRequest) {
     query = query.eq("self_score", parseInt(score, 10));
   }
 
-  let { data, error } = await query;
+  // `count` is the whole match; the answer itself stops at 1000 (newest first)
+  const { data: rows, error: queryError, count } = await query;
+  let data = rows;
+  let error = queryError;
 
   // Graceful fallback: if self_score column doesn't exist yet, retry without it
   if (error?.message?.includes("self_score")) {
@@ -62,7 +66,6 @@ export async function GET(request: NextRequest) {
   // Focused-practice performance, computed at read time. This is what lets a
   // drill affect how a card is classified here without writing self_score,
   // card_srs or review_log — see lib/focused-practice.ts for why.
-  const cardIds = (data ?? []).map((c) => c.id);
   const srsToCard = new Map<string, string>();
   for (const c of data ?? []) {
     for (const s of (c.card_srs ?? []) as { id: string }[]) srsToCard.set(s.id, c.id);
@@ -72,33 +75,22 @@ export async function GET(request: NextRequest) {
   // .in() over ~850 card_srs ids overflows the PostgREST URL and comes back
   // empty, and this table is small by construction.
   const attemptsByCard = new Map<string, { outcome: number; practiced_at: string }[]>();
-  if (srsToCard.size > 0) {
-    const { data: fp } = await supabase
-      .from("focused_practice_log")
-      .select("card_srs_id, outcome, practiced_at");
-    for (const row of fp ?? []) {
-      const cardId = srsToCard.get(row.card_srs_id);
-      if (!cardId) continue;
-      if (!attemptsByCard.has(cardId)) attemptsByCard.set(cardId, []);
-      attemptsByCard.get(cardId)!.push({ outcome: row.outcome, practiced_at: row.practiced_at });
-    }
+  const [{ data: fp }, audio] = await Promise.all([
+    supabase.from("focused_practice_log").select("card_srs_id, outcome, practiced_at"),
+    signRecordings(supabase, (data ?? []).map((c) => c.clip_path), 60 * 60 * 4),
+  ]);
+  for (const row of fp ?? []) {
+    const cardId = srsToCard.get(row.card_srs_id);
+    if (!cardId) continue;
+    if (!attemptsByCard.has(cardId)) attemptsByCard.set(cardId, []);
+    attemptsByCard.get(cardId)!.push({ outcome: row.outcome, practiced_at: row.practiced_at });
   }
-  void cardIds;
 
-  // Generate signed audio URLs for cards with clips
-  const withAudio = await Promise.all(
-    (data ?? []).map(async (card) => {
-      let audio_url: string | null = null;
-      if (card.clip_path) {
-        const { data: signed } = await supabase.storage
-          .from("recordings")
-          .createSignedUrl(card.clip_path, 60 * 10);
-        audio_url = signed?.signedUrl ?? null;
-      }
-      const mastery = focusedMastery(attemptsByCard.get(card.id) ?? []);
-      return { ...card, audio_url, focused: mastery };
-    })
-  );
+  const cards = (data ?? []).map((card) => ({
+    ...card,
+    audio_url: (card.clip_path && audio.get(card.clip_path)) || null,
+    focused: focusedMastery(attemptsByCard.get(card.id) ?? []),
+  }));
 
-  return NextResponse.json({ cards: withAudio });
+  return NextResponse.json({ cards, total: count ?? cards.length });
 }

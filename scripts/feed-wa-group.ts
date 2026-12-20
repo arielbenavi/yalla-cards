@@ -5,6 +5,7 @@
  * - Instagram and Facebook reels: a feed post that shows the reel in its own player.
  *   npx tsx scripts/feed-wa-group.ts            # dry run: checks every line
  *   npx tsx scripts/feed-wa-group.ts --apply
+ *   npx tsx scripts/feed-wa-group.ts --apply --embeds   # reels only, reads no WhatsApp file
  * Safe to rerun (upserts by slug and by platform + post_id). Additive: touches no card and no FSRS row.
  */
 import { config } from "dotenv";
@@ -43,7 +44,7 @@ export const embedUrl = (platform: string, url: string) =>
   console.log(`${embeds.length} embeds`);
   if (!APPLY) return console.log("dry run: pass --apply");
 
-  for (const [n, { c, words, cues }] of built.entries()) {
+  for (const [n, { c, words, cues }] of process.argv.includes("--embeds") ? [] : [...built.entries()]) {
     const storage_path = `media/${c.slug}.mp4`;
     const { error: upErr } = await sb.storage.from("recordings").upload(storage_path, readFileSync(join(WA_ROOT, c.file)), { upsert: true, contentType: "video/mp4" });
     if (upErr) throw upErr;

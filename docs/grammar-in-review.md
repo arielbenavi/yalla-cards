@@ -2,6 +2,15 @@
 
 Spec for the executor (Sonnet). Written 2026-12-01 by Opus. Ariel's ask, 1.12: "אני רוצה שיהיה תרגול 1-2 (טבלה אחת) בכל נגלה של חזרה יומית כדי להכניס את התרגול של הדקדוק", and "ותכניס את התרגול בסוף פרק 9 10 11".
 
+## Update 2026-12-19: about three times as many
+
+Ariel's ask, 19.12: "נעלה את תדירות התרגולי דקדוק בחזרה יומית בפי 3 … שיהיה תרגולים שמישים, נגיד עתיד של רח או עם בעמל". This replaces the "1–2 tables" rule and the "which table" rule of Part B.
+
+- **How many:** 1 table from 4 cards, 2 from 12, 3 from 24, 6 above 60. They are spread evenly, and never closer than 4 cards.
+- **Which:** the day's tables take turns: the current meeting, the two meetings before it, then everything. Two tables of one paradigm or one verb don't come on the same day while there is another choice. Within a turn, the table practised least recently comes first.
+- **New usable tables** (meeting 13): `רַח` + future (also negative, also `רַאיֵח`), `עַם` + present, `עַמַּאל` + present, collective nouns. Source: `scripts/data/paradigms-12-13.ts`.
+- Code: `lib/grammar-in-review.ts`. Test: `tests/unit/grammar-in-review.test.ts`.
+
 ## Part A: the meeting 11 book practice into the inflection drill
 
 Meetings 9 and 10 are already in (`scripts/insert-homework-grids-9-10.ts`, data `scripts/data/homework-9-10-grids.ts`, translation sentences in `homework-9-10.ts`). Meeting 11 is not.
