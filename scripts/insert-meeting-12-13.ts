@@ -2,16 +2,17 @@
 // Skips words the deck already has (by Arabic). FSRS untouched apart from each new card's own card_srs row.
 //   npx tsx scripts/insert-meeting-12-13.ts [--apply]
 import { config } from "dotenv"; import { createClient } from "@supabase/supabase-js";
-import { ROWS as R12, type Row } from "./data/meeting-12"; import { ROWS as R13 } from "./data/meeting-13";
+import { ROWS as R12, type Row } from "./data/meeting-12"; import { ROWS as R13A } from "./data/meeting-13"; import { MORE } from "./data/meeting-13-more";
 import { PARADIGMS } from "./data/paradigms-12-13";
 config({ path: ".env.local" });
 const sb = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false }, realtime: { transport: class {} as any } });
+const R13: Row[] = [...R13A, ...MORE];
 const APPLY = process.argv.includes("--apply");
 const na = (s: string) => (s ?? "").replace(/[ً-ْـ؟?!،,.\s–()-]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
 /** Same Arabic letters, different word: insert anyway (once: a rerun finds its own card by the pointing). */
 const FORCE = new Set<string>([
   "אַמֵר", "עַמַל", "קַאם / יְקִים", "דַאר / יְדוּר", "חַכַּא / יִחְכִּי", "בַּנַא / יִבְּנִי", "שַוַא / יִשְוִי", "סִוִי / יִסְוַא", "שִפִי / יִשְפַא", "עִמִי / יִעְמַא",
-  "רִבֵּח", "מַזֵח", "מֻנַאוַבֵּה / שִפְת", "וִחְדֵה", "עַם",
+  "אַח'וּה", "רִבֵּח", "מַזֵח", "מֻנַאוַבֵּה / שִפְת", "וִחְדֵה", "עַם",
 ]);
 (async () => {
   const all: { arabic_script: string | null; translit_nikud: string; hebrew_meaning: string }[] = [];

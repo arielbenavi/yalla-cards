@@ -1,6 +1,6 @@
 # yalla-cards: current state, plans and ideas
 
-**The source of truth for a new session.** Updated 2026-12-19. Whoever finishes something updates this file in the same commit: move the item to "Done", or add a new one.
+**The source of truth for a new session.** Updated 2026-12-20. Whoever finishes something updates this file in the same commit: move the item to "Done", or add a new one.
 
 More detail, only when needed:
 - [handoff-2026-11-05.md](handoff-2026-11-05.md): table of commits since November.
@@ -61,6 +61,7 @@ More detail, only when needed:
     - The daily queue takes 40 new cards a day.
 
 ## 3. Done (latest first)
+- **20.12: meeting 13, second part.** 70 more cards (the rest of Ronen's slides, read from the recording, and Ariel's typed list): `scripts/data/meeting-13-more.ts`, inserted by the same `scripts/insert-meeting-12-13.ts`. The slides' "מפגש 13" label is right (book p. 204). Hebrew words that come from Arabic: [hebrew-arabic-words.md](hebrew-arabic-words.md).
 - **19.12: meetings 12 and 13, three times more grammar, smooth navigation.**
   - Cards: מפגש 12 (book pp. 190–203) and מפגש 13 (book pp. 204–216, slides, Ariel's notes, the 15.12 recording). Data in `scripts/data/meeting-12.ts` and `meeting-13.ts`, insert with `scripts/insert-meeting-12-13.ts` (safe to rerun). Class summary: [lessons/2026-12-15-meeting-13.md](lessons/2026-12-15-meeting-13.md). 9 cards from the WhatsApp group (`insert-group-2026-12-19.ts`).
   - 15 drill tables in `paradigms` (`scripts/data/paradigms-12-13.ts`): four tenses of the new verbs, future with רַח and רַאיֵח, עַם, עַמַּאל, negation, collective nouns, translation sentences. The rule-built tables leave out מִשִי (its "I" form is uncertain).

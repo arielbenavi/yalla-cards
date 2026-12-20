@@ -189,3 +189,6 @@ if a step failed.
 - 2026-12-19, pp. 190–216 and 329–333 (meetings 12–13) and 16 typed slides: 4 full-width bands per page at 1.35× were
   legible, tables of pp. 329–330 included (clean print). Typed slides at 1500px wide, stacked 2–3 per image: the second
   read changed nothing, so one careful read is enough for typed slides, not for book scans.
+- 2026-12-20, Ronen's slides taken from the 1920×1020 Zoom recording (meeting 13): frames cropped at 1.15×–1.5× were
+  fully legible, better than Ariel's screenshots. The zoomed second read still changed marks: מֻפְתַאח (not מִפְתַאח),
+  וְאַלְבֵּסוֹ, (אל)צֻּבֵּח, טַאוְלֵה, נַחַ'בּ. When screenshots stop midway, take the missing slides from the recording.
