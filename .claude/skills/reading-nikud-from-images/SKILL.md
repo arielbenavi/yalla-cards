@@ -192,3 +192,6 @@ if a step failed.
 - 2026-12-20, Ronen's slides taken from the 1920×1020 Zoom recording (meeting 13): frames cropped at 1.15×–1.5× were
   fully legible, better than Ariel's screenshots. The zoomed second read still changed marks: מֻפְתַאח (not מִפְתַאח),
   וְאַלְבֵּסוֹ, (אל)צֻּבֵּח, טַאוְלֵה, נַחַ'בּ. When screenshots stop midway, take the missing slides from the recording.
+- 2026-12-21, 20 more screenshots of the meeting 13 slides: compare with the deck by consonant skeleton (strip the nikud) before
+  zooming. All were in already, so only the vocabulary pages and one sentence needed the zoomed read. Search for final ף and פ both:
+  the deck has both ף and פ for a word-final ف, so "ח'וֹף" looked missing when ח'וֹפ was there.

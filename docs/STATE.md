@@ -61,6 +61,7 @@ More detail, only when needed:
     - The daily queue takes 40 new cards a day.
 
 ## 3. Done (latest first)
+- **21.12: meeting 13, third batch (21 screenshots + Ariel's list).** Every slide was already in the deck (vocabulary pages 1–3, both "עבר או בינוני" tables, the book examples, practice sentences). 12 cards from the typed list (`LIST_21` in `scripts/data/meeting-13-more.ts`): מֻחִ'יף, חַ'וַּף, אַוְסַט, לַאגִ'א, מֻחַ'יַּם לַאגְ'אִין, אַחְ'רַס, אִחְ'רֵס and more. Plurals, notes and a meaning on 7 old cards: `scripts/update-cards-2026-12-21.ts` (backup in `scripts/data/`). "חאלה חובז" is חַ'לִּי (א)לְחֻ'בֵּז לַלְחַ'בַּאז (already a card, from the recording); MuFeed has no entry for the proverb.
 - **20.12: meeting 13, second part.** 70 more cards (the rest of Ronen's slides, read from the recording, and Ariel's typed list): `scripts/data/meeting-13-more.ts`, inserted by the same `scripts/insert-meeting-12-13.ts`. The slides' "מפגש 13" label is right (book p. 204). Hebrew words that come from Arabic: [hebrew-arabic-words.md](hebrew-arabic-words.md).
 - **19.12: meetings 12 and 13, three times more grammar, smooth navigation.**
   - Cards: מפגש 12 (book pp. 190–203) and מפגש 13 (book pp. 204–216, slides, Ariel's notes, the 15.12 recording). Data in `scripts/data/meeting-12.ts` and `meeting-13.ts`, insert with `scripts/insert-meeting-12-13.ts` (safe to rerun). Class summary: [lessons/2026-12-15-meeting-13.md](lessons/2026-12-15-meeting-13.md). 9 cards from the WhatsApp group (`insert-group-2026-12-19.ts`).
