@@ -4,6 +4,7 @@ import "./globals.css";
 import { strings } from "@/lib/strings";
 import NavBar from "@/components/NavBar";
 import OfflineSupport from "@/components/OfflineSupport";
+import ReportButton from "@/components/ReportButton";
 
 // One family for everything, including the pointed transliteration — Plex
 // Hebrew carries full nikud.
@@ -48,6 +49,7 @@ export default function RootLayout({
         <NavBar />
         <OfflineSupport />
         <main className="flex-1 flex flex-col">{children}</main>
+        <ReportButton />
       </body>
     </html>
   );

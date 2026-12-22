@@ -20,6 +20,8 @@ for (const [kind, label, he, tr] of [["f", "נקבה", "מנצחת", "פַאיְ
     const events: { event: string; meta?: object }[] = [];
     await page.route("**/api/learning-events", (r) => { events.push(r.request().postDataJSON()); return r.fulfill({ json: { ok: true } }); });
     await page.route("**/api/inflection-drill", (r) => r.fulfill({ status: 500, json: {} }));
+    // The daily proverb opens when its request ends, and would cover the buttons
+    await page.route("**/api/proverbs", (r) => r.fulfill({ status: 500, json: {} }));
     await page.route("**/api/mobile/sync", (r) => { sent.push(...(r.request().postDataJSON().reviews ?? [])); return r.fulfill({ json: { results: [] } }); });
     await page.route("**/api/mobile/deck", (r) => r.fulfill({ json: { generated_at: new Date().toISOString(), cards: [card], reviews: [], audio: {} } }));
     await page.goto("/review");

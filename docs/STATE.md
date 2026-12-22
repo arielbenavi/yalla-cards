@@ -1,6 +1,6 @@
 # yalla-cards: current state, plans and ideas
 
-**The source of truth for a new session.** Updated 2026-12-20. Whoever finishes something updates this file in the same commit: move the item to "Done", or add a new one.
+**The source of truth for a new session.** Updated 2026-12-21. Whoever finishes something updates this file in the same commit: move the item to "Done", or add a new one.
 
 More detail, only when needed:
 - [handoff-2026-11-05.md](handoff-2026-11-05.md): table of commits since November.
@@ -27,7 +27,7 @@ More detail, only when needed:
 1. **Reversible, additive changes only.** Never write FSRS state (`card_srs`, `review_log`), except the `card_srs` row (`direction: "he_to_ar"`) of a new card.
    - Before deleting a card, back it up to `scripts/data/*.json`.
 2. **Migrations:**
-   - Write `supabase/migrations/00XX_*.sql`, then run `npx tsx scripts/migrate.ts`. The last one is 0040 (`daily_push`).
+   - Write `supabase/migrations/00XX_*.sql`, then run `npx tsx scripts/migrate.ts`. The last one is 0041 (`note_reports`).
    - Never ask Ariel to run SQL.
 3. **Tests:** a change to review, inbox or recordings needs `npx playwright test` to pass in full.
    - Do not skip tests.
@@ -61,6 +61,10 @@ More detail, only when needed:
     - The daily queue takes 40 new cards a day.
 
 ## 3. Done (latest first)
+- **21.12: a report button on every screen, and דלג that really skips.**
+  - **Report button** (`components/ReportButton.tsx`, small flag at the left edge, admin only): Ariel writes what is wrong, and it is saved with the screen: path, visible text, card ids, recent errors and a screenshot. It is an open note with tag "דיווח" (`context`, `screenshot_path`, private bucket `reports`). With no network it waits on the device. **This is how he reports from now on: run `npx tsx scripts/reports.ts` at session start**, look at the screenshots in `.reports/`, fix, then `--done ID`. The bundled first-launch page of the iPhone app does not have it.
+  - **דלג** puts the card at the end of today's queue (`skippedLast` in `lib/daily-queue.ts`); before, it came back after the next grade. It is kept for the day on the device; FSRS is not touched.
+  - Audit of Ariel's messages since 1.12: every word on his lists has a card. Added "מקובל" to מַקְבּוּל and the plural פַוַאכֵּה.
 - **21.12: meeting 13, third batch (21 screenshots + Ariel's list).** Every slide was already in the deck (vocabulary pages 1–3, both "עבר או בינוני" tables, the book examples, practice sentences). 12 cards from the typed list (`LIST_21` in `scripts/data/meeting-13-more.ts`): מֻחִ'יף, חַ'וַּף, אַוְסַט, לַאגִ'א, מֻחַ'יַּם לַאגְ'אִין, אַחְ'רַס, אִחְ'רֵס and more. Plurals, notes and a meaning on 7 old cards: `scripts/update-cards-2026-12-21.ts` (backup in `scripts/data/`). "חאלה חובז" is חַ'לִּי (א)לְחֻ'בֵּז לַלְחַ'בַּאז (already a card, from the recording); MuFeed has no entry for the proverb.
 - **20.12: meeting 13, second part.** 70 more cards (the rest of Ronen's slides, read from the recording, and Ariel's typed list): `scripts/data/meeting-13-more.ts`, inserted by the same `scripts/insert-meeting-12-13.ts`. The slides' "מפגש 13" label is right (book p. 204). Hebrew words that come from Arabic: [hebrew-arabic-words.md](hebrew-arabic-words.md).
 - **19.12: meetings 12 and 13, three times more grammar, smooth navigation.**

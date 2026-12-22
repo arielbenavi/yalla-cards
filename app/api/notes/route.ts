@@ -6,7 +6,7 @@ export async function GET() {
   const supabase = supabaseAdmin();
   const { data, error } = await supabase
     .from("notes")
-    .select("*")
+    .select("id, body, tag, status, created_at, updated_at")
     .eq("status", "open")
     .order("created_at", { ascending: false });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });

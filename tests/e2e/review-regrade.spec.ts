@@ -8,19 +8,21 @@ test("← on a graded card shows its rating and a new one replaces it", async ({
   await login(page);
   const sent: { card_srs_id: string; rating: number; reviewed_at: string; replace?: boolean; before?: object }[] = [];
   await page.route("**/api/learning-events", (r) => r.fulfill({ json: { ok: true } }));
+  // The daily proverb opens when its request ends, which can be in the middle of the test
+  await page.route("**/api/proverbs", (r) => r.fulfill({ status: 500, json: {} }));
   await page.route("**/api/inflection-drill", (r) => r.fulfill({ status: 500, json: {} }));
   await page.route("**/api/mobile/sync", (r) => {
     sent.push(...(r.request().postDataJSON().reviews ?? []));
     return r.fulfill({ json: { results: [] } });
   });
+  // The real deck (almost 3MB) is read once: a sync that waits for it holds the next grade back
+  const deck = await page.request.get("/api/mobile/deck").then((r) => r.json());
   await page.route("**/api/mobile/deck", async (route) => {
-    const res = await route.fetch();
-    const deck = await res.json();
     const cards = deck.cards.slice(0, 4).map((c: { srs: object }) => ({
       ...c,
       srs: { ...c.srs, due: new Date(Date.now() - 3600_000).toISOString(), state: 2, last_review: new Date(Date.now() - 5 * 86_400_000).toISOString() },
     }));
-    await route.fulfill({ response: res, json: { ...deck, cards, reviews: [] } });
+    await route.fulfill({ json: { ...deck, cards, reviews: [] } });
   });
   await page.goto("/review");
   const tip = page.getByRole("dialog").getByRole("button", { name: "סגור" });

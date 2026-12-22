@@ -193,6 +193,38 @@ test("← shows the card just graded with its rating (changeable), and skipped c
   await expect(page.locator(".grades")).toBeVisible();
 });
 
+test("a skipped card goes to the end: it does not return after the next grade, nor after leaving the page", async ({ page }) => {
+  await login(page);
+  const at = (hours: number) => new Date(Date.now() - hours * 3600_000).toISOString();
+  const cards = ["a", "b", "c", "d"].map((id, i) => deckCard(id, "word", "بيت", at(9 - i)));
+  await mockDeck(page, cards, []);
+  const open = async () => {
+    await page.goto("/review", { waitUntil: "domcontentloaded" });
+    const tip = page.getByRole("button", { name: "הבנתי" });
+    await tip.waitFor({ state: "visible", timeout: 3_000 }).catch(() => {});
+    if (await tip.isVisible().catch(() => false)) await tip.click();
+  };
+  const grade = async (left: typeof cards) => {
+    await mockDeck(page, left, []);
+    await page.getByRole("button", { name: "הצג תשובה" }).click();
+    await page.getByRole("button", { name: "טוב", exact: true }).click();
+  };
+  const prompt = page.locator(".tile.card .prompt");
+  await open();
+  await expect(prompt).toHaveText("פירוש a");
+  await page.getByRole("button", { name: "דלג" }).dispatchEvent("click");
+  await expect(prompt).toHaveText("פירוש b");
+  await grade([cards[0], cards[2], cards[3]]);
+  await expect(prompt).toHaveText("פירוש c");
+  await open();
+  await expect(prompt).toHaveText("פירוש c");
+  await grade([cards[0], cards[3]]);
+  await expect(prompt).toHaveText("פירוש d");
+  await grade([cards[0]]);
+  // Nothing else is left: now it comes
+  await expect(prompt).toHaveText("פירוש a");
+});
+
 test("a long card scrolls inside its tile, with the grades above the tabs and the page still", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await login(page);

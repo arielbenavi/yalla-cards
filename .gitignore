@@ -57,3 +57,6 @@ backups/
 /graphify-out/
 scripts/mufeed/*.json
 scripts/mufeed/__pycache__/
+
+# screenshots from scripts/reports.ts
+/.reports/

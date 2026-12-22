@@ -21,6 +21,10 @@ For full bodies (the list script truncates at 80 chars), query directly — see
 `scripts/get-note.ts`. Then group by feature, not by date. The last full triage
 is `docs/task-inventory-2026-07-31.md`; update it rather than starting a new one.
 
+Notes tagged "דיווח" come from the button on every screen. Read them with
+`npx tsx scripts/reports.ts`: it prints the screen each one came from and saves its
+screenshot to `.reports/`. Look at the screenshot before you decide what he meant.
+
 For each note, work out three things before saying anything:
 
 - **What already exists.** Check the DB and the code first. This repo repeatedly

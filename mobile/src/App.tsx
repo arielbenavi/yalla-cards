@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Rating, type Grade } from "ts-fsrs";
 import { App as CapApp } from "@capacitor/app";
 import { strings } from "@/lib/strings";
-import { dailyQueue, laterToday, type DeckCard, type ReviewEvent } from "@/lib/daily-queue";
+import { dailyQueue, laterToday, skippedLast, type DeckCard, type ReviewEvent } from "@/lib/daily-queue";
 import { buildExampleIndex, exampleFor } from "@/lib/deck-examples";
 import { FIX_ROUND_MAX } from "@/lib/focused-practice";
 import { pickForm } from "@/lib/card-form";
@@ -14,7 +14,24 @@ import { PAIRS } from "@/components/PronunciationGuide";
 import { navGroups, primaryNav } from "@/lib/nav";
 import { TabIcon } from "@/lib/nav-icons";
 import InflectionBoard from "@/components/InflectionBoard";
+import ReportButton from "@/components/ReportButton";
 import { GRAMMAR_IN_REVIEW, GRAMMAR_MIN_GAP, grammarPositions, pickGrammarSet, type GrammarCache, type GrammarSet } from "@/lib/grammar-in-review";
+
+// The cards skipped in today's daily review, so leaving the page and coming back keeps them last
+const SKIPPED_KEY = "review-skipped";
+function readSkipped(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(SKIPPED_KEY) ?? "null");
+    return v?.day === new Date().toDateString() && Array.isArray(v.ids) ? v.ids : [];
+  } catch {
+    return [];
+  }
+}
+function writeSkipped(ids: string[]) {
+  try {
+    localStorage.setItem(SKIPPED_KEY, JSON.stringify({ day: new Date().toDateString(), ids }));
+  } catch {}
+}
 
 // The prompt hint: the first letter or two of the answer
 function buildHint(word: string): string {
@@ -172,6 +189,7 @@ export default function App({
     <div className={embedded ? "yc embedded" : "yc"}>
       {body}
       {!embedded && <TabBar onReview={() => setScreen("home")} />}
+      {!embedded && <ReportButton />}
     </div>
   );
 }
@@ -320,7 +338,7 @@ function TabBar({ onReview }: { onReview: () => void }) {
 // ── review ───────────────────────────────────────────────────────────────────
 
 function Review({
-  queue,
+  queue: dueQueue,
   cards,
   reviews,
   mode,
@@ -340,9 +358,17 @@ function Review({
   onRegrade: (before: DeckCard, reviewedAt: string, rating: Grade) => Promise<void>;
   onExit: () => void;
 }) {
-  // The web page reloads the queue after every grade and starts from its head;
-  // the queue here is recomputed the same way, so the index only moves with ←/→
-  const [index, setIndex] = useState(0);
+  // The card on screen is the head of the queue, which is recomputed after every grade.
+  // Ariel, 21.12: a skipped card goes to the end of the queue. It used to come straight
+  // back after the next grade. Only the order on this device changes, never FSRS.
+  const [skipped, setSkippedState] = useState<string[]>(() => (mode.kind === "daily" ? readSkipped() : []));
+  const setSkipped = (ids: string[]) => {
+    setSkippedState(ids);
+    if (mode.kind === "daily") writeSkipped(ids);
+  };
+  // ← on a skipped card brings it back to the front
+  const [front, setFront] = useState<string | null>(null);
+  const queue = useMemo(() => skippedLast(dueQueue, skipped, front), [dueQueue, skipped, front]);
   const [revealedNow, setRevealed] = useState(false);
   // The cards left behind, oldest first. A graded card has left the queue, so ←
   // walks this trail and shows it with its rating, which can be changed there (regrade).
@@ -358,9 +384,8 @@ function Review({
   const [requestedWords, setRequestedWords] = useState<Set<string>>(() => new Set());
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const safeIndex = Math.min(index, Math.max(0, queue.length - 1));
   const peeked = peek === null ? null : trail[peek] ?? null;
-  const current = peeked ? peeked.card : queue[safeIndex];
+  const current = peeked ? peeked.card : queue[0];
   const revealed = revealedNow || !!peeked;
   // A known word shows as masculine, feminine or plural at random; the grade stays the card's own
   const form = current ? pickForm(current) : null;
@@ -468,7 +493,9 @@ function Review({
     const at = await onGrade(current, rating);
     if (form && varied) logEvent("card_form_graded", current.card_id, { form: form.kind, rating });
     setTrail((t) => [...t.filter((e) => e.card.card_srs_id !== current.card_srs_id), { card: current, rating, at }]);
-    setIndex(0);
+    // Graded: if it comes back later today (שוב) it takes its normal place
+    setSkipped(skipped.filter((id) => id !== current.card_srs_id));
+    setFront(null);
     reset();
     setGrading(false);
   }
@@ -489,7 +516,8 @@ function Review({
 
   function skip() {
     setTrail((t) => [...t.filter((e) => e.card.card_srs_id !== current.card_srs_id), { card: current, rating: null }]);
-    setIndex(safeIndex + 1);
+    setSkipped([...skipped.filter((id) => id !== current.card_srs_id), current.card_srs_id]);
+    setFront(null);
     reset();
   }
 
@@ -499,10 +527,11 @@ function Review({
     if (!entry) return;
     reset();
     // A skipped card is still waiting in the queue: go back to it and grade it
-    const waiting = entry.rating === null ? queue.findIndex((c) => c.card_srs_id === entry.card.card_srs_id) : -1;
-    if (waiting >= 0) {
+    const id = entry.card.card_srs_id;
+    if (entry.rating === null && queue.some((c) => c.card_srs_id === id)) {
       setTrail(trail.slice(0, at));
-      setIndex(waiting);
+      setSkipped(skipped.filter((s) => s !== id));
+      setFront(id);
       setPeek(null);
     } else {
       setPeek(at);
@@ -653,7 +682,7 @@ function Review({
           </svg>
         </button>
         <span className="muted">
-          <bdi>{queue.length - safeIndex}</bdi> {strings.review.remaining}
+          <bdi>{queue.length}</bdi> {strings.review.remaining}
           {mode.kind === "all" && " · כל הכרטיסים"}
           {mode.kind === "selected" && " · נבחרו"}
         </span>
@@ -692,7 +721,7 @@ function Review({
         </div>
       )}
 
-      <div className="tile card" key={current.card_srs_id}>
+      <div className="tile card" key={current.card_srs_id} data-card-id={current.card_id}>
         {dir === "he_to_ar" ? (
           <p className="prompt nikud">{form!.hebrew}</p>
         ) : (
@@ -801,7 +830,7 @@ function Review({
             <button className="btn primary grow" onClick={reveal}>
               {strings.review.showAnswer}
             </button>
-            {safeIndex < queue.length - 1 && (
+            {queue.length > 1 && (
               <button className="btn side" onClick={skip}>
                 דלג
               </button>

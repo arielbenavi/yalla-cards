@@ -9,6 +9,12 @@ Then run this, address open items before anything else:
 SELECT id, body, tag, created_at FROM notes WHERE status = 'open' ORDER BY created_at DESC
 ```
 
+Then read what Ariel reported from inside the app (the flag button on every screen), with the screenshots it saves to `.reports/`:
+```
+npx tsx scripts/reports.ts              # open reports
+npx tsx scripts/reports.ts --done ID    # after the fix
+```
+
 ---
 
 ## Testing — mandatory for interactive flows

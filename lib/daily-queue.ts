@@ -142,3 +142,14 @@ export function laterToday(cards: DeckCard[], now = new Date()): DeckCard[] {
     return c.srs.state !== STATE_NEW && due > now.getTime() && due <= end.getTime();
   });
 }
+
+/**
+ * The queue with the skipped cards moved to its end, in the order they were skipped
+ * (Ariel, 21.12). `front` is a card he went back to: it comes first.
+ */
+export function skippedLast<T extends { card_srs_id: string }>(queue: T[], skipped: string[], front: string | null = null): T[] {
+  if (skipped.length === 0 && !front) return queue;
+  const place = new Map(skipped.map((id, i) => [id, i + 1]));
+  if (front) place.set(front, -1);
+  return [...queue].sort((a, b) => (place.get(a.card_srs_id) ?? 0) - (place.get(b.card_srs_id) ?? 0));
+}
