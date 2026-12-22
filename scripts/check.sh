@@ -15,7 +15,7 @@ clean() { git diff --quiet HEAD -- . ':!.gitignore'; }
 if [ "$1" = hook ] && clean && [ "$(cat "$STAMP" 2>/dev/null)" = "$TREE" ]; then echo "checks already passed for this commit"; exit 0; fi
 echo "1/4 types";      npx tsc --noEmit
 echo "2/4 unit";       unit
-echo "3/4 e2e";        npx playwright test --reporter=line
+echo "3/4 e2e";        node mobile/build.mjs --web; npx playwright test --reporter=line
 echo "4/4 build";      npm run build
 if clean && [ "$TREE" = "$(git rev-parse 'HEAD^{tree}')" ]; then echo "$TREE" > "$STAMP"; fi
 echo "all checks passed"

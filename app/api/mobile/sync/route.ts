@@ -21,6 +21,9 @@ import type { Grade } from "ts-fsrs";
 //   already has the new rating is a re-send ("duplicate"); one for a card reviewed again since is
 //   "stale". With no original on the server yet, it is applied like any grade.
 //
+// A read that fails (database down) ends the request with 500, never with "not_found": the phone
+// drops a grade once a sync and the deck after it succeed, so a swallowed error could lose it.
+//
 // `dry_run` computes everything and writes nothing; the app's test build uses it.
 export const maxDuration = 60;
 
@@ -47,14 +50,16 @@ export async function POST(request: NextRequest) {
       continue;
     }
 
-    const { data: seen } = await supabase
+    const { data: seen, error: seenError } = await supabase
       .from("review_log")
       .select("id, rating")
       .eq("card_srs_id", r.card_srs_id)
       .eq("reviewed_at", at.toISOString())
       .limit(1);
+    if (seenError) return NextResponse.json({ error: seenError.message, results }, { status: 500 });
     if (seen?.length && r.replace && r.before && seen[0].rating !== r.rating) {
-      const { data: row } = await supabase.from("card_srs").select("*").eq("id", r.card_srs_id).maybeSingle<CardSrsRow>();
+      const { data: row, error: rowError } = await supabase.from("card_srs").select("*").eq("id", r.card_srs_id).maybeSingle<CardSrsRow>();
+      if (rowError) return NextResponse.json({ error: rowError.message, results }, { status: 500 });
       if (!row) {
         result("not_found");
         continue;
@@ -96,7 +101,8 @@ export async function POST(request: NextRequest) {
       continue;
     }
 
-    const { data: row } = await supabase.from("card_srs").select("*").eq("id", r.card_srs_id).maybeSingle<CardSrsRow>();
+    const { data: row, error: rowError } = await supabase.from("card_srs").select("*").eq("id", r.card_srs_id).maybeSingle<CardSrsRow>();
+    if (rowError) return NextResponse.json({ error: rowError.message, results }, { status: 500 });
     if (!row) {
       result("not_found");
       continue;

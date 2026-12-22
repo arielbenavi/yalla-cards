@@ -58,13 +58,16 @@ self.addEventListener("fetch", (e) => {
 
   if (url.origin !== location.origin) return;
 
-  // The offline app's own files: network first so updates arrive, cache when offline
+  // The offline app's own files: network first so updates arrive, else the copy we have. A server
+  // that cannot check the login (22.12: database over its limit) sends every file to /login, so a
+  // redirect or an error counts as no network. A page's redirect is opaque: not ok, status 0.
   if (url.pathname.startsWith("/app/")) {
     const key = url.pathname === "/app/" ? "/app/index.html" : url.pathname;
     e.respondWith(
       fetch(req)
         .then(async (res) => {
-          if (res.ok && !res.redirected) (await caches.open(SHELL)).put(key, res.clone());
+          if (!res.ok || res.redirected) return (await caches.match(key)) || res;
+          (await caches.open(SHELL)).put(key, res.clone());
           return res;
         })
         .catch(() => caches.match(key).then((hit) => hit || Response.error()))

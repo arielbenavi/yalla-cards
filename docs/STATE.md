@@ -27,7 +27,7 @@ More detail, only when needed:
 1. **Reversible, additive changes only.** Never write FSRS state (`card_srs`, `review_log`), except the `card_srs` row (`direction: "he_to_ar"`) of a new card.
    - Before deleting a card, back it up to `scripts/data/*.json`.
 2. **Migrations:**
-   - Write `supabase/migrations/00XX_*.sql`, then run `npx tsx scripts/migrate.ts`. The last one is 0041 (`note_reports`).
+   - Write `supabase/migrations/00XX_*.sql`, then run `npx tsx scripts/migrate.ts`. The last one is 0042 (`deck_buckets`).
    - Never ask Ariel to run SQL.
 3. **Tests:** a change to review, inbox or recordings needs `npx playwright test` to pass in full.
    - Do not skip tests.
@@ -61,6 +61,7 @@ More detail, only when needed:
     - The daily queue takes 40 new cards a day.
 
 ## 3. Done (latest first)
+- **22.12: reviewing while the server is down.** Not pushed. `/login` checks the server on opening, and if it is down and the cards are on the device it shows "לחזרה בלי שרת" (`/app/`); `public/sw.js` serves its own copy when the server redirects or fails. `/api/mobile/sync` answers 500 when a database read fails, so a grade is never dropped. Tests: `offline-server-down.spec.ts`, `sync-server-down.test.ts`.
 - **22.12: Supabase blocked the project (402, `exceed_egress_quota`); the app now downloads far less.** Not pushed, and not tested against the live database, which was blocked.
   - Cause: the free plan's monthly traffic ran out. In the last 23 hours about 85-90% of the requests came from the test runs on this Mac. The app also downloaded the whole deck after every grade.
   - **Deck** (`lib/deck-cache.ts`, migration 0042, already applied): 64 parts with fingerprints; `/api/mobile/deck` reads only changed parts from the database. Against a stub server: 2.4MB on the first read, 41KB after one grade (uncompressed). Signed clip links are kept for 6 hours.
@@ -156,7 +157,10 @@ More detail, only when needed:
   - "תכנים": missing playlists added, plus food and series sections.
 
 ## 4. Running / waiting
-- **Supabase is blocked (22.12)** until Ariel upgrades or the billing cycle resets. Storage is also over 1GB (recordings 1,132MB), and Supabase lifts the block only when every resource is under its limit. After it is back: full `npm run check`, then push on Ariel's OK.
+- **Supabase is blocked (22.12)** until the billing cycle resets (date unknown). Ariel will not pay: never offer an upgrade. Storage is also over 1GB (recordings 1,132MB), and Supabase lifts the block only when every resource is under its limit. After it is back: full `npm run check`, then push on Ariel's OK.
+  - **Plan, all free:** stay on Supabase and get storage under 1GB. 127MB of `recordings` are identical copies, and the 61 WhatsApp m4a files are up to 259 kbps (414MB with the untimed ones; about 100MB at 48 kbps). `course/` is already 32 kbps: leave it. Replacing or deleting files needs Ariel's OK and a checked copy first. Downloads are blocked, but same-size originals of 61 m4a files (340MB) are on this Mac.
+  - Fallback if the traffic runs out again: audio on Cloudflare R2 (10GB, no egress fee; seems to need a card on file).
+  - Database backup of 22.12 (32 tables, 25,520 rows, without `auth_handoff`): `~/yalla-cards-backup/2026-12-22/`, outside git.
 - **Gemini API has no credits (12.12, error 402).** Until Ariel adds credits, `subtitle-media.ts`, `feed-annotate.ts` and the daily feed cron can't annotate new posts. The 3 WhatsApp clips have Claude's lines instead; rerun them through Gemini when it works again if their lines look wrong. The WhatsApp import on /inbox also waits forever on "מנתח הודעות עם Gemini...", so `import-flow.spec.ts` fails and `npm run check` (pre-push) fails until then.
 - **9.12 imports, done:** Groq transcripts for all 4 (מפגש 10 1, מפגש 10 2, roa preply, מפגש בעל פה 2026-12-09), `auto-clip --write` (2306 of 2697 clipless cards have a candidate), `clip-speakers --apply` finished after network-failure reruns; 306 clips left unread (no video, e.g. 9.12 whose video was deleted).
 - **Class clips:** transcription done 10.11 (77/77 recordings), `auto-clip.ts --write` done: 4015 clips proposed, 3120 still pending review. `clip-speakers.ts --apply` (who speaks, from the video) stopped on a network timeout (fetch failed) on 10.11. It is safe to rerun and skips what it already read:

@@ -1,10 +1,26 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabaseAuthBrowser } from "@/lib/supabase-auth-browser";
 import { IN_APP_UA } from "@/lib/nav";
 import { HANDOFF_TTL_MS, newNonce } from "@/lib/auth-handoff";
+
+// With the database down (22.12: over the traffic limit) Google opens a page of raw
+// error text and never comes back, so ask our own server first.
+async function serverIsDown() {
+  const probe = await fetch(`/api/auth/handoff?nonce=${newNonce()}`, { cache: "no-store" }).catch(() => null);
+  return !probe || probe.status >= 500;
+}
+
+// The offline review can open: its files (public/sw.js) and a deck are on this device
+async function offlineReady() {
+  try {
+    return !!localStorage.getItem("deck.json") && !!navigator.serviceWorker?.controller && !!(await caches.match("/app/index.html"));
+  } catch {
+    return false;
+  }
+}
 
 function LoginForm() {
   const router = useRouter();
@@ -15,6 +31,16 @@ function LoginForm() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [oauthError, setOauthError] = useState(false);
   const [serverDown, setServerDown] = useState(false);
+  const [offline, setOffline] = useState(false);
+  // Thrown out to the login because the server is down: say so at once, and offer the cards
+  // that are on the device instead of a Google button that cannot work
+  useEffect(() => {
+    void (async () => {
+      if (!(await offlineReady())) return;
+      setOffline(true);
+      if (await serverIsDown()) setServerDown(true);
+    })();
+  }, []);
   // The password (admin cookie) is for the Playwright tests and scripts only;
   // Ariel signs in with Google, which also makes him admin (lib/auth.ts).
   const showAdminForm = searchParams.get("password") === "1";
@@ -49,10 +75,7 @@ function LoginForm() {
     setGoogleLoading(true);
     setServerDown(false);
     setOauthError(false);
-    // With the database down (22.12: over the traffic limit) Google opens a page of raw
-    // error text and never comes back, so say it here instead
-    const probe = await fetch(`/api/auth/handoff?nonce=${newNonce()}`, { cache: "no-store" }).catch(() => null);
-    if (!probe || probe.status >= 500) {
+    if (await serverIsDown()) {
       setGoogleLoading(false);
       setServerDown(true);
       return;
@@ -132,6 +155,17 @@ function LoginForm() {
         <p data-testid="server-down" className="text-red-600 text-sm bg-red-50 border border-red-200 rounded px-3 py-2 text-right">
           השרת לא זמין כרגע, ולכן אי אפשר להתחבר. הכרטיסיות שלך שמורות. נסה שוב מאוחר יותר.
         </p>
+      )}
+
+      {serverDown && offline && (
+        // A full page load on purpose: /app/ is not a Next page, the service worker serves it
+        <a
+          href="/app/index.html"
+          data-testid="open-offline"
+          className="rounded-xl px-4 py-3.5 bg-gray-800 text-white font-semibold text-base text-center"
+        >
+          לחזרה בלי שרת
+        </a>
       )}
 
       {failedError && !serverDown && (
