@@ -11,7 +11,9 @@ export default async function globalSetup() {
     auth: { persistSession: false },
     realtime: { transport: class {} as never },
   });
-  const { data } = await sb.from("daily_practice").select("id");
+  const { data, error } = await sb.from("daily_practice").select("id");
+  // An unread "before" would look empty, and the clean-up below would delete every mark
+  if (error) throw new Error(`the database does not answer, nothing was run: ${error.message}`);
   const before = new Set((data ?? []).map((r) => r.id));
   return async () => {
     const { data: after } = await sb.from("daily_practice").select("id");

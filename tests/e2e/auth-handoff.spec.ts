@@ -26,3 +26,13 @@ test("login: a failed Google return shows a message", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByTestId("login-failed")).toHaveCount(0);
 });
+
+// 22.12: the database was over its limit; the page stayed on "מתחבר..." and Google showed raw error text
+test("login: with the server down the page says so and the button comes back", async ({ page }) => {
+  await page.route("**/api/auth/handoff**", (r) => r.fulfill({ status: 503, json: { error: "database unavailable" } }));
+  await page.goto("/login");
+  await page.getByRole("button", { name: "כניסה עם Google" }).click();
+  await expect(page.getByTestId("server-down")).toBeVisible();
+  await expect(page.getByRole("button", { name: "כניסה עם Google" })).toBeEnabled();
+  expect(page.url()).toContain("/login");
+});

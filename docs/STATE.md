@@ -1,6 +1,6 @@
 # yalla-cards: current state, plans and ideas
 
-**The source of truth for a new session.** Updated 2026-12-21. Whoever finishes something updates this file in the same commit: move the item to "Done", or add a new one.
+**The source of truth for a new session.** Updated 2026-12-22. Whoever finishes something updates this file in the same commit: move the item to "Done", or add a new one.
 
 More detail, only when needed:
 - [handoff-2026-11-05.md](handoff-2026-11-05.md): table of commits since November.
@@ -16,7 +16,7 @@ More detail, only when needed:
   - Courses: המדרשה with רונן (the book plus מפגשים בעל פה), a spoken class with רים פרג', and Preply.
   - **Always answer him in Hebrew.** He has few credits: short reports, write the plan before doing the work.
 - **The app** is personal, one user and admin.
-  - Stack: Next.js 16 on Vercel (yalla-cards.vercel.app), Supabase on the free plan (eu-west-2, about 860MB of 1GB storage), ts-fsrs, Playwright.
+  - Stack: Next.js 16 on Vercel (yalla-cards.vercel.app), Supabase on the free plan (eu-west-2; on 22.12 storage was 1,148MB, over the free 1GB; free traffic is 5GB a month), ts-fsrs, Playwright.
   - There is also an iPhone app in Capacitor that loads the website.
 - **The menu:**
   - חזרה יומית, חזרה כללית, תרגול (all practice and games), תכנים.
@@ -61,6 +61,11 @@ More detail, only when needed:
     - The daily queue takes 40 new cards a day.
 
 ## 3. Done (latest first)
+- **22.12: Supabase blocked the project (402, `exceed_egress_quota`); the app now downloads far less.** Not pushed, and not tested against the live database, which was blocked.
+  - Cause: the free plan's monthly traffic ran out. In the last 23 hours about 85-90% of the requests came from the test runs on this Mac. The app also downloaded the whole deck after every grade.
+  - **Deck** (`lib/deck-cache.ts`, migration 0042, already applied): 64 parts with fingerprints; `/api/mobile/deck` reads only changed parts from the database. Against a stub server: 2.4MB on the first read, 41KB after one grade (uncompressed). Signed clip links are kept for 6 hours.
+  - **Tests**: a browser under automation no longer downloads the deck and the audio in the background (`OfflineSupport.tsx`). `global-setup.ts` stops if the database does not answer; before, its clean-up could have deleted the daily marks.
+  - **Login**: with the server down the page says so and does not open Google; closing the Google sheet no longer leaves "מתחבר...".
 - **21.12: a report button on every screen, and דלג that really skips.**
   - **Report button** (`components/ReportButton.tsx`, small flag at the left edge, admin only): Ariel writes what is wrong, and it is saved with the screen: path, visible text, card ids, recent errors and a screenshot. It is an open note with tag "דיווח" (`context`, `screenshot_path`, private bucket `reports`). With no network it waits on the device. **This is how he reports from now on: run `npx tsx scripts/reports.ts` at session start**, look at the screenshots in `.reports/`, fix, then `--done ID`. The bundled first-launch page of the iPhone app does not have it.
   - **דלג** puts the card at the end of today's queue (`skippedLast` in `lib/daily-queue.ts`); before, it came back after the next grade. It is kept for the day on the device; FSRS is not touched.
@@ -151,6 +156,7 @@ More detail, only when needed:
   - "תכנים": missing playlists added, plus food and series sections.
 
 ## 4. Running / waiting
+- **Supabase is blocked (22.12)** until Ariel upgrades or the billing cycle resets. Storage is also over 1GB (recordings 1,132MB), and Supabase lifts the block only when every resource is under its limit. After it is back: full `npm run check`, then push on Ariel's OK.
 - **Gemini API has no credits (12.12, error 402).** Until Ariel adds credits, `subtitle-media.ts`, `feed-annotate.ts` and the daily feed cron can't annotate new posts. The 3 WhatsApp clips have Claude's lines instead; rerun them through Gemini when it works again if their lines look wrong. The WhatsApp import on /inbox also waits forever on "מנתח הודעות עם Gemini...", so `import-flow.spec.ts` fails and `npm run check` (pre-push) fails until then.
 - **9.12 imports, done:** Groq transcripts for all 4 (מפגש 10 1, מפגש 10 2, roa preply, מפגש בעל פה 2026-12-09), `auto-clip --write` (2306 of 2697 clipless cards have a candidate), `clip-speakers --apply` finished after network-failure reruns; 306 clips left unread (no video, e.g. 9.12 whose video was deleted).
 - **Class clips:** transcription done 10.11 (77/77 recordings), `auto-clip.ts --write` done: 4015 clips proposed, 3120 still pending review. `clip-speakers.ts --apply` (who speaks, from the video) stopped on a network timeout (fetch failed) on 10.11. It is safe to rerun and skips what it already read:

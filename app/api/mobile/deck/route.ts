@@ -1,4 +1,7 @@
+import { createHash } from "node:crypto";
+import { unstable_cache } from "next/cache";
 import { NextResponse } from "next/server";
+import { readDeck, SIGN_SECONDS, signSlot, type DeckPart, type Keep } from "@/lib/deck-cache";
 import { supabaseAdmin } from "@/lib/supabase";
 import type { DeckCard, ReviewEvent } from "@/lib/daily-queue";
 
@@ -8,9 +11,6 @@ import type { DeckCard, ReviewEvent } from "@/lib/daily-queue";
 //
 // Read only.
 export const maxDuration = 60;
-
-const SELECT =
-  "id, direction, due, stability, difficulty, elapsed_days, scheduled_days, learning_steps, reps, lapses, state, last_review, card:cards(id, hebrew_meaning, translit_nikud, arabic_script, item_type, notes, plural_form, course_verified, clip_path, lesson_id, audio_start_sec, audio_end_sec)";
 
 type Row = {
   id: string;
@@ -41,21 +41,31 @@ type Row = {
   } | null;
 };
 
+// Next's data cache: shared by all server instances and kept across deploys
+const keep: Keep = (key, read) => unstable_cache(read, key, { revalidate: false })();
+
 export async function GET() {
   const supabase = supabaseAdmin();
 
-  // PostgREST caps a read at 1000 rows
-  const rows: Row[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase
-      .from("card_srs")
-      .select(SELECT)
-      .order("id")
-      .range(from, from + 999)
-      .returns<Row[]>();
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    rows.push(...(data ?? []));
-    if (!data || data.length < 1000) break;
+  let rows: Row[];
+  try {
+    rows = await readDeck<Row>(
+      {
+        hashes: async () => {
+          const { data, error } = await supabase.rpc("deck_hashes");
+          if (error) throw new Error(error.message);
+          return data as Record<string, string>;
+        },
+        part: async (bucket) => {
+          const { data, error } = await supabase.rpc("deck_bucket", { b: Number(bucket) });
+          if (error) throw new Error(error.message);
+          return data as DeckPart<Row>;
+        },
+      },
+      keep
+    );
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 500 });
   }
 
   const { data: lessons } = await supabase.from("lessons").select("id, date");
@@ -101,12 +111,19 @@ export async function GET() {
       },
     }));
 
-  // One signed link per clip, for the phone to download and keep
-  const paths = [...new Set(cards.map((c) => c.clip_path).filter((p): p is string => !!p))];
-  const audio: Record<string, string> = {};
+  // One signed link per clip, for the phone to download and keep. The list of links is
+  // itself 130KB, so it is made once per slot and not on every read.
+  const paths = [...new Set(cards.map((c) => c.clip_path).filter((p): p is string => !!p))].sort();
+  let audio: Record<string, string> = {};
   if (paths.length) {
-    const { data: signed } = await supabase.storage.from("recordings").createSignedUrls(paths, 60 * 60);
-    for (const s of signed ?? []) if (s.path && s.signedUrl) audio[s.path] = s.signedUrl;
+    const list = createHash("md5").update(paths.join("\n")).digest("hex");
+    audio = await keep(["deck-audio", signSlot(), list], async () => {
+      const { data: signed, error } = await supabase.storage.from("recordings").createSignedUrls(paths, SIGN_SECONDS);
+      if (error) throw error;
+      const links: Record<string, string> = {};
+      for (const s of signed ?? []) if (s.path && s.signedUrl) links[s.path] = s.signedUrl;
+      return links;
+    }).catch(() => ({}));
   }
 
   return NextResponse.json({

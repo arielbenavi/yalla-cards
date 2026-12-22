@@ -14,6 +14,7 @@ function LoginForm() {
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [oauthError, setOauthError] = useState(false);
+  const [serverDown, setServerDown] = useState(false);
   // The password (admin cookie) is for the Playwright tests and scripts only;
   // Ariel signs in with Google, which also makes him admin (lib/auth.ts).
   const showAdminForm = searchParams.get("password") === "1";
@@ -46,6 +47,16 @@ function LoginForm() {
 
   async function handleGoogleLogin() {
     setGoogleLoading(true);
+    setServerDown(false);
+    setOauthError(false);
+    // With the database down (22.12: over the traffic limit) Google opens a page of raw
+    // error text and never comes back, so say it here instead
+    const probe = await fetch(`/api/auth/handoff?nonce=${newNonce()}`, { cache: "no-store" }).catch(() => null);
+    if (!probe || probe.status >= 500) {
+      setGoogleLoading(false);
+      setServerDown(true);
+      return;
+    }
     const supabase = supabaseAuthBrowser();
     const from = searchParams.get("from") || "/review";
     if (navigator.userAgent.includes(IN_APP_UA)) return googleInApp(from);
@@ -81,12 +92,15 @@ function LoginForm() {
       if (done) return;
       done = true;
       await sub.remove();
+      await closed.remove();
       await Browser.close().catch(() => {});
       location.href = code
         ? `/auth/callback?code=${encodeURIComponent(code)}&next=${encodeURIComponent(from)}`
         : "/login?error=oauth_failed";
     };
     const sub = await App.addListener("appUrlOpen", ({ url }) => finish(new URL(url).searchParams.get("code")));
+    // The sheet was closed: one more moment for a code already on its way, then stop waiting
+    const closed = await Browser.addListener("browserFinished", () => setTimeout(() => finish(null), 6000));
     await Browser.open({ url: data.url });
     const until = Date.now() + HANDOFF_TTL_MS;
     while (!done && Date.now() < until) {
@@ -114,7 +128,13 @@ function LoginForm() {
         </p>
       )}
 
-      {failedError && (
+      {serverDown && (
+        <p data-testid="server-down" className="text-red-600 text-sm bg-red-50 border border-red-200 rounded px-3 py-2 text-right">
+          השרת לא זמין כרגע, ולכן אי אפשר להתחבר. הכרטיסיות שלך שמורות. נסה שוב מאוחר יותר.
+        </p>
+      )}
+
+      {failedError && !serverDown && (
         <p data-testid="login-failed" className="text-red-600 text-sm bg-red-50 border border-red-200 rounded px-3 py-2 text-right">
           הכניסה עם Google לא הושלמה. נסה שוב.
         </p>

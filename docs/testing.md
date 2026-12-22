@@ -22,6 +22,7 @@ After Vercel has deployed: `npm run check:prod`, the specs that write nothing, a
 | Practice and games | focused-practice, inflection-drill, possessives, forms-round, letters, picture-game |
 | תכנים: whole series, continue, video list | content-series, content-watch, watch, unit/playlists |
 | Daily proverb | daily-proverbs |
+| Deck download (only changed parts), login with the server down | unit/deck-cache, auth-handoff |
 | Report button (text, screen, no network) | report-button |
 
 ## Rules

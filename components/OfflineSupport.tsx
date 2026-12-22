@@ -17,6 +17,9 @@ const WARM_EVERY_MS = 30 * 60 * 1000;
 export default function OfflineSupport() {
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
+    // Every automated test starts with an empty browser, so each one downloaded the
+    // deck and all the card audio again (22.12.2026, the traffic limit)
+    if (navigator.webdriver) return;
     navigator.serviceWorker
       .register("/sw.js")
       .then((reg) => (reg.active ?? reg.installing ?? reg.waiting)?.postMessage("refresh-shell"))
