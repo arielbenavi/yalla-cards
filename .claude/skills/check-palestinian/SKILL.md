@@ -55,3 +55,7 @@ This skill gives every card a second and third opinion.
   תַבַּע'; for nargila تمباك תֻמְבַּאכּ) and ג' in סיגארה. Wiktionary had a
   South Levantine entry only for دخّن (daḵḵan). Phrases (ممنوع التدخين)
   are not in either: they need Ronen or chatifai.
+- 2026-12-26 (Roa K. 7, 55 cards): 16 matched. All four ✗ were false alarms: the
+  script matched another sense of the Hebrew (ניב = tooth, "הבדל" → فرق, a synonym)
+  or a longer entry (جوز عين الجمل). Whole phrases never match, so check their
+  words. Madrasa had words MuFeed lacks: بندق, لفظ, مفردات, قارب, منشفة, حصة, ممل.

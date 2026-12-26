@@ -195,3 +195,7 @@ if a step failed.
 - 2026-12-21, 20 more screenshots of the meeting 13 slides: compare with the deck by consonant skeleton (strip the nikud) before
   zooming. All were in already, so only the vocabulary pages and one sentence needed the zoomed read. Search for final ף and פ both:
   the deck has both ף and פ for a word-final ف, so "ח'וֹף" looked missing when ח'וֹפ was there.
+- 2026-12-26, Preply canvas in a screen recording (typed Arabic, 56 min): no nikud on the page,
+  so only the letters were read; the pointing came from MuFeed. The canvas text grows and gets
+  replaced, so take frames through the whole lesson and not only the last one. The Whisper transcript
+  comes out as MSA: use it for the order of topics, never for a word's form.

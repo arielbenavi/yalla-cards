@@ -62,7 +62,8 @@ More detail, only when needed:
     - The daily queue takes 40 new cards a day.
 
 ## 3. Done (latest first)
-- **26.12: moved from Supabase to Neon's free plan** ([neon.md](neon.md)). Works on the Mac; not live yet (section 4).
+- **26.12: Preply Roa K. 7 (26.12.26).** New lesson, 55 cards (`scripts/insert-roa-7-lesson-2026-12-26.ts`): everything Roaa wrote on the canvas that had no card, missing words from the older canvas pages shown in the lesson, and a few sentences from the talk. Source: the canvas in Ariel's screen recording; the live Preply canvas did not load ("Getting ready…"), so it was not compared. Nikud from the MuFeed backup where it has the word, else marked משוער. `check-palestinian`: 16 of 55 matched Madrasa, no real conflict. The audio is the recording "roa preply 2026-12-26" (no transcript or clips yet); the video went to the Mac Trash.
+- **26.12: moved from Supabase to Neon's free plan** ([neon.md](neon.md)). Live since 26.12: password login, review queue, deck and the main screens checked on the site. Google login still needs a step from Ariel (section 4).
   - All tables were loaded from the 22.12 backup. The last review in it is 22.12 13:13 UTC.
   - Files: 64 of 902 are in Neon (about 350MB). The other 838 exist only in the blocked Supabase storage.
   - Login no longer uses Supabase. Ariel's Google login now opens the admin pages (`isAdminEmail`); before, the proxy sent him back to the review.
@@ -164,7 +165,7 @@ More detail, only when needed:
   - "תכנים": missing playlists added, plus food and series sections.
 
 ## 4. Running / waiting
-- **Neon go-live (26.12), needs Ariel's OK.** Set the Vercel variables listed in [neon.md](neon.md), push, and register the redirect URI in Google Cloud. Until the URI is there, `/login?password=1` works.
+- **Google login (26.12), needs Ariel.** Google Cloud Console opens only after he turns on 2-Step Verification for the account. Then add `https://yalla-cards.vercel.app/auth/callback` and `http://localhost:3000/auth/callback` to the OAuth client's redirect URIs. Until then `/login?password=1` works. Not tested: a Google login on Neon, and the iPhone app.
 - **838 files, 800MB (most card audio, course recordings, 12 of 13 scene videos)** wait for the Supabase block to end. Then: `npx tsx scripts/neon-copy-files.ts --supabase --apply`. It never overwrites and is safe to rerun. Do not delete the Supabase project before that. The database backup is in `~/yalla-cards-backup/2026-12-22/`.
 - **Gemini API has no credits (12.12, error 402).** Until Ariel adds credits, `subtitle-media.ts`, `feed-annotate.ts` and the daily feed cron can't annotate new posts. The 3 WhatsApp clips have Claude's lines instead; rerun them through Gemini when it works again if their lines look wrong. The WhatsApp import on /inbox also waits forever on "מנתח הודעות עם Gemini...", so `import-flow.spec.ts` fails and `npm run check` (pre-push) fails until then.
 - **9.12 imports, done:** Groq transcripts for all 4 (מפגש 10 1, מפגש 10 2, roa preply, מפגש בעל פה 2026-12-09), `auto-clip --write` (2306 of 2697 clipless cards have a candidate), `clip-speakers --apply` finished after network-failure reruns; 306 clips left unread (no video, e.g. 9.12 whose video was deleted).
