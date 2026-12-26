@@ -47,10 +47,9 @@ async function run(opts: { files: Map<string, string>; reply: () => unknown; now
       local: () => ({
         documentsDirectory: () => "/d",
         joinPath: (a: string, b: string) => `${a}/${b}`,
-        readString: (p: string) => {
-          if (!opts.files.has(p)) throw new Error("no file");
-          return opts.files.get(p);
-        },
+        fileExists: (p: string) => opts.files.has(p),
+        // On the iPhone a missing file gives null and no error (seen 27.12)
+        readString: (p: string) => opts.files.get(p) ?? null,
         writeString: (p: string, s: string) => opts.files.set(p, s),
       }),
     },

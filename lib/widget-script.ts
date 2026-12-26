@@ -10,7 +10,11 @@ const files = FileManager.local();
 const path = files.joinPath(files.documentsDirectory(), "yalla-words.json");
 
 function saved() {
-  try { return JSON.parse(files.readString(path)); } catch (e) { return { at: 0, words: [] }; }
+  try {
+    const store = files.fileExists(path) && JSON.parse(files.readString(path));
+    if (store && store.words) return store;
+  } catch (e) {} // a damaged file: ask the site again
+  return { at: 0, words: [] };
 }
 
 async function load() {
