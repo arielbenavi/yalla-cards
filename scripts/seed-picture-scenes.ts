@@ -15,28 +15,18 @@
 //   npx tsx scripts/seed-picture-scenes.ts --apply
 import { config } from "dotenv";
 import { createClient } from "@supabase/supabase-js";
+import { withFiles } from "../lib/storage";
 import { SCENES, renderScene, W, H } from "./data/picture-scenes";
 
 config({ path: ".env.local" });
 
-const sb = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+const sb = withFiles(createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
   auth: { persistSession: false },
   realtime: { transport: class {} as any },
-});
+}));
 
 const APPLY = process.argv.includes("--apply");
 const BUCKET = "pictures";
-
-async function ensureBucket() {
-  const { data } = await sb.storage.listBuckets();
-  if ((data ?? []).some((b) => b.name === BUCKET)) return;
-  // The 0015 migration says this has to be made by hand in the dashboard. It
-  // does not — the storage API can create it, and leaving it as a manual step is
-  // why the feature shipped with no way to add content.
-  const { error } = await sb.storage.createBucket(BUCKET, { public: false });
-  if (error) throw new Error(`יצירת באקט ${BUCKET} נכשלה: ${error.message}`);
-  console.log(`נוצר באקט ${BUCKET}`);
-}
 
 async function main() {
   console.log(`${SCENES.length} סצנות · ${SCENES.reduce((n, s) => n + s.items.length, 0)} אזורי לחיצה\n`);
@@ -49,8 +39,6 @@ async function main() {
     console.log("\ndry run — הוסף --apply כדי לכתוב");
     return;
   }
-
-  await ensureBucket();
 
   for (const scene of SCENES) {
     const path = `scenes/${scene.slug}.svg`;

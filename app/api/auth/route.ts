@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { AUTH_COOKIE, createAuthCookieValue } from "@/lib/auth";
+import { AUTH_COOKIE, cookieOptions, createAuthCookieValue } from "@/lib/auth";
 
 export async function POST(request: NextRequest) {
   const { password } = await request.json();
@@ -11,15 +11,6 @@ export async function POST(request: NextRequest) {
 
   const { value, maxAge } = createAuthCookieValue();
   const response = NextResponse.json({ ok: true });
-  response.cookies.set(AUTH_COOKIE, value, {
-    httpOnly: true,
-    // Safari drops a Secure cookie on http://localhost (Chrome lets it through),
-    // so the admin login silently failed in the iOS simulator. Production is
-    // always https and keeps the flag.
-    secure: request.nextUrl.protocol === "https:",
-    sameSite: "lax",
-    path: "/",
-    maxAge,
-  });
+  response.cookies.set(AUTH_COOKIE, value, cookieOptions(request.nextUrl.protocol, maxAge));
   return response;
 }

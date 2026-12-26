@@ -117,7 +117,7 @@ export async function GET() {
   let audio: Record<string, string> = {};
   if (paths.length) {
     const list = createHash("md5").update(paths.join("\n")).digest("hex");
-    audio = await keep(["deck-audio", signSlot(), list], async () => {
+    audio = await keep(["deck-audio-neon", signSlot(), list], async () => {
       const { data: signed, error } = await supabase.storage.from("recordings").createSignedUrls(paths, SIGN_SECONDS);
       if (error) throw error;
       const links: Record<string, string> = {};

@@ -1,6 +1,6 @@
 "use client";
 
-import { supabaseBrowser } from "@/lib/supabase-browser";
+import { uploadToSignedUrl } from "@/lib/upload";
 import { transcodeToOpus, sliceChunks, getAudioDurationSec } from "@/lib/transcode";
 
 export type UploadStatus = "transcoding" | "uploading" | "transcribing";
@@ -39,14 +39,13 @@ export async function uploadAndTranscribeRecording(
 
   opts.onStatus?.("uploading");
   const uploadExt = opts.skipTranscode ? ext.replace(".", "") : "ogg";
-  const { path, token } = await fetch("/api/recordings/upload-url", {
+  const { path, signedUrl } = await fetch("/api/recordings/upload-url", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ extension: uploadExt }),
   }).then((r) => r.json());
 
-  const supabase = supabaseBrowser();
-  const { error: uploadError } = await supabase.storage.from("recordings").uploadToSignedUrl(path, token, blob);
+  const { error: uploadError } = await uploadToSignedUrl(signedUrl, blob);
   if (uploadError) throw new Error(uploadError.message);
 
   const tag =

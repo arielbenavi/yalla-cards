@@ -15,12 +15,13 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "os";
 import { join } from "path";
 import { createClient } from "@supabase/supabase-js";
+import { withFiles } from "../lib/storage";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { forms, skeleton } from "../lib/deck-examples";
 import { fixBet, sentenceWords, translitKey } from "../lib/word-lookup";
 config({ path: ".env.local" });
 
-const sb = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false }, realtime: { transport: class {} as any } });
+const sb = withFiles(createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false }, realtime: { transport: class {} as any } }));
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 const arg = (name: string) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : undefined; };
 const APPLY = process.argv.includes("--apply");

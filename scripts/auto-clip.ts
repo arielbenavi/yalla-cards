@@ -12,6 +12,7 @@
  * clip that was already heard is not sent again.
  */
 import { createClient } from "@supabase/supabase-js";
+import { withFiles } from "../lib/storage";
 import { config } from "dotenv";
 import Groq from "groq-sdk";
 import { toFile } from "groq-sdk/uploads";
@@ -33,10 +34,10 @@ import {
 
 config({ path: ".env.local" });
 
-const sb = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+const sb = withFiles(createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
   auth: { persistSession: false },
   realtime: { transport: class {} as any },
-});
+}));
 
 type Rec = {
   id: string;

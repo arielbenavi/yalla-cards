@@ -2,6 +2,7 @@
 // auto-generate a Hebrew title for each via Claude Haiku.
 // Usage: npx tsx scripts/bulk-transcribe.ts
 import { createClient } from "@supabase/supabase-js";
+import { withFiles } from "../lib/storage";
 import Groq from "groq-sdk";
 import { toFile } from "groq-sdk/uploads";
 import Anthropic from "@anthropic-ai/sdk";
@@ -12,10 +13,10 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, "../.env.local") });
 
-const supabase = createClient(
+const supabase = withFiles(createClient(
   process.env.SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+));
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY! });
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! });
 

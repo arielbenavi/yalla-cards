@@ -8,16 +8,17 @@
  */
 
 import { createClient } from "@supabase/supabase-js";
+import { withFiles } from "../lib/storage";
 import Groq from "groq-sdk";
 import { config } from "dotenv";
 
 config({ path: ".env.local" });
 
-const supabase = createClient(
+const supabase = withFiles(createClient(
   process.env.SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY!,
   { auth: { persistSession: false }, realtime: { transport: class {} as any } }
-);
+));
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY! });
 const DRY = process.argv.includes("--dry-run");

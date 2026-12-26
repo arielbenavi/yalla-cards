@@ -1,15 +1,13 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { createServerClient } from "@supabase/ssr";
-import { AUTH_COOKIE, isValidAuthCookie } from "@/lib/auth";
+import { AUTH_COOKIE, cookieOptions, createUserCookieValue, isAdminEmail, isAllowedEmail, isValidAuthCookie, readUserCookie, USER_COOKIE } from "@/lib/auth";
 
 // The manifest and icons are fetched by the phone when adding to the home
 // screen, without the session — behind the login they would come back as a
 // redirect and the icon would be a blank tile.
 const PUBLIC = [
   "/login",
-  "/auth/callback",
-  "/auth/phone", // the iPhone sign-in handoff, opened in Safari without a session
+  "/auth/", // the Google sign-in itself
   "/manifest.webmanifest",
   "/icon-192.png",
   "/icon-512.png",
@@ -20,14 +18,8 @@ const PUBLIC = [
   "/sw.js",
 ];
 const ADMIN_ONLY = ["/inbox", "/recordings", "/notes", "/admin"];
-// Lowercased on both sides: the list is hand-edited, and an address typed with
-// a capital (Jonikremer1@gmail.com) would never match what the provider returns.
-const ALLOWED_EMAILS = (process.env.ALLOWED_EMAILS ?? "")
-  .split(",")
-  .map((e) => e.trim().toLowerCase())
-  .filter(Boolean);
 
-export async function proxy(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (PUBLIC.some((p) => pathname.startsWith(p))) return NextResponse.next();
 
@@ -35,19 +27,8 @@ export async function proxy(request: NextRequest) {
   const isAdmin = isValidAuthCookie(request.cookies.get(AUTH_COOKIE)?.value);
   if (isAdmin) return NextResponse.next();
 
-  // Regular user: valid Supabase OAuth session
-  const response = NextResponse.next();
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => request.cookies.getAll(),
-        setAll: (toSet) => toSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options)),
-      },
-    }
-  );
-  const { data: { user } } = await supabase.auth.getUser();
+  // Regular user: the signed cookie of a Google login
+  const user = readUserCookie(request.cookies.get(USER_COOKIE)?.value);
   if (!user) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
@@ -55,20 +36,26 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Email allowlist: if configured, block users not on the list.
-  // Note the app is open to any Google account whenever ALLOWED_EMAILS is unset.
-  if (ALLOWED_EMAILS.length > 0 && !ALLOWED_EMAILS.includes((user.email ?? "").toLowerCase())) {
+  // Checked on every page, so an address taken off ALLOWED_EMAILS is out at once
+  if (!isAllowedEmail(user.email)) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.searchParams.set("error", "unauthorized");
     return NextResponse.redirect(url);
   }
 
-  // Regular user: block admin-only pages
-  if (ADMIN_ONLY.some((p) => pathname.startsWith(p))) {
+  // Regular user: block admin-only pages. Ariel's own Google login is not one: until
+  // 26.12 the menu showed him the admin pages and they sent him back to the review.
+  if (!isAdminEmail(user.email) && ADMIN_ONLY.some((p) => pathname.startsWith(p))) {
     return NextResponse.redirect(new URL("/review", request.url));
   }
 
+  const response = NextResponse.next();
+  // Someone who keeps using the app is never signed out
+  if (user.renew) {
+    const { value, maxAge } = createUserCookieValue(user.email);
+    response.cookies.set(USER_COOKIE, value, cookieOptions(request.nextUrl.protocol, maxAge));
+  }
   return response;
 }
 

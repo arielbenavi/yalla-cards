@@ -13,8 +13,8 @@ import type { CapacitorConfig } from "@capacitor/cli";
 // first launch with no network) the same review is served from the app bundle
 // (errorPath).
 //
-// Google sign-in runs in the system Safari sheet and returns through the
-// il.ariel.yalla:// scheme (Info.plist CFBundleURLTypes, app/login/page.tsx).
+// Google sign-in runs in the system Safari sheet; the app then collects the
+// sign-in over https (app/login/page.tsx, app/api/auth/handoff).
 // See docs/ios-app.md.
 const config: CapacitorConfig = {
   appId: "com.arielbenavi.yallacards",

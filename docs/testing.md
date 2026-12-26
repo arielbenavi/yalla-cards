@@ -23,6 +23,8 @@ After Vercel has deployed: `npm run check:prod`, the specs that write nothing, a
 | תכנים: whole series, continue, video list | content-series, content-watch, watch, unit/playlists |
 | Daily proverb | daily-proverbs |
 | Deck download (only changed parts), login with the server down | unit/deck-cache, auth-handoff |
+| Google sign-in, session cookie, who is allowed | unit/google-login, auth-handoff |
+| File links and uploads | unit/s3, auto-clip |
 | Report button (text, screen, no network) | report-button |
 
 ## Rules

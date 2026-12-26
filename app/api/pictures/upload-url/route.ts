@@ -11,5 +11,5 @@ export async function POST(request: NextRequest) {
   const { data, error } = await supabase.storage.from("pictures").createSignedUploadUrl(path);
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ path, token: data.token, signedUrl: data.signedUrl });
+  return NextResponse.json({ path, signedUrl: data.signedUrl });
 }

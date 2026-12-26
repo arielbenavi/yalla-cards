@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { supabaseBrowser } from "@/lib/supabase-browser";
+import { uploadToSignedUrl } from "@/lib/upload";
 
 type Scene = { id: string; title: string; image_path: string };
 type Hotzone = {
@@ -69,7 +69,7 @@ export default function PictureGameAdmin() {
     setUploadError(null);
 
     const ext = uploadFile.name.split(".").pop() ?? "jpg";
-    const { path, token, signedUrl, error: urlErr } = await fetch(
+    const { path, signedUrl, error: urlErr } = await fetch(
       "/api/pictures/upload-url",
       {
         method: "POST",
@@ -80,10 +80,7 @@ export default function PictureGameAdmin() {
 
     if (urlErr) { setUploadError(urlErr); setUploading(false); return; }
 
-    const supabase = supabaseBrowser();
-    const { error: upErr } = await supabase.storage
-      .from("pictures")
-      .uploadToSignedUrl(path, token, uploadFile);
+    const { error: upErr } = await uploadToSignedUrl(signedUrl, uploadFile);
 
     if (upErr) { setUploadError(upErr.message); setUploading(false); return; }
 

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPoi
 import Link from "next/link";
 import { strings } from "@/lib/strings";
 import { clipFromBuffer } from "@/lib/clip";
-import { supabaseBrowser } from "@/lib/supabase-browser";
+import { uploadToSignedUrl } from "@/lib/upload";
 
 type Item = {
   id: string;
@@ -158,12 +158,12 @@ export default function AutoClipPage() {
     setBusy(true);
     try {
       const blob = clipFromBuffer(buffer, start, end);
-      const { path, token } = await fetch("/api/recordings/upload-url", {
+      const { path, signedUrl } = await fetch("/api/recordings/upload-url", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ extension: "wav" }),
       }).then((r) => r.json());
-      const { error } = await supabaseBrowser().storage.from("recordings").uploadToSignedUrl(path, token, blob);
+      const { error } = await uploadToSignedUrl(signedUrl, blob);
       if (error) throw error;
       const res = await fetch(`/api/clip-suggestions/${item.id}`, {
         method: "PATCH",

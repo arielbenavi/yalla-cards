@@ -6,8 +6,9 @@
 // cannot load because there is no network, it shows the review instead of an
 // error. Everything else goes to the network as before.
 //
-// Card audio comes from Supabase storage behind signed links whose token
-// changes on every sync, so clips are kept under their path alone.
+// Card audio comes from storage behind signed links that change on every sync,
+// so clips are kept under their path alone. Until 26.12.2026 that was Supabase;
+// a copy kept then is still used, under its old address.
 
 const SHELL = "yalla-shell-v1";
 const AUDIO = "yalla-audio-v1";
@@ -35,6 +36,8 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+const CLIPS = "/uploads/recordings/";
+const OLD_CLIPS = "https://tpksmcxysqjanxwvtbow.supabase.co/storage/v1/object/sign/recordings/";
 const audioKey = (url) => url.origin + url.pathname;
 
 self.addEventListener("fetch", (e) => {
@@ -43,10 +46,10 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
 
   // Clips: the copy we have, else the network (and keep it)
-  if (url.pathname.includes("/storage/v1/object/sign/recordings/")) {
+  if (url.pathname.startsWith(CLIPS)) {
     e.respondWith(
       caches.open(AUDIO).then(async (cache) => {
-        const hit = await cache.match(audioKey(url));
+        const hit = (await cache.match(audioKey(url))) || (await cache.match(OLD_CLIPS + url.pathname.slice(CLIPS.length)));
         if (hit) return hit;
         const res = await fetch(req);
         if (res.ok) await cache.put(audioKey(url), res.clone());

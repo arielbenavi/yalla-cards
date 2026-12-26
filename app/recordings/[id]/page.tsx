@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { strings } from "@/lib/strings";
 import { config } from "@/lib/config";
 import { createClip } from "@/lib/clip";
-import { supabaseBrowser } from "@/lib/supabase-browser";
+import { uploadToSignedUrl } from "@/lib/upload";
 import { isMobileDevice } from "@/lib/device";
 
 type Word = { word: string; start: number; end: number };
@@ -154,14 +154,13 @@ export default function RecordingDetailPage() {
 
     const clipBlob = await createClip(audioUrl, start, end);
 
-    const { path, token } = await fetch("/api/recordings/upload-url", {
+    const { path, signedUrl } = await fetch("/api/recordings/upload-url", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ extension: "wav" }),
     }).then((r) => r.json());
 
-    const supabase = supabaseBrowser();
-    const { error } = await supabase.storage.from("recordings").uploadToSignedUrl(path, token, clipBlob);
+    const { error } = await uploadToSignedUrl(signedUrl, clipBlob);
     if (error) return null;
 
     return path;

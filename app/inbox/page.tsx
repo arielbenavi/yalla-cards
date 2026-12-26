@@ -13,7 +13,7 @@ import {
   type ChatMessage,
 } from "@/lib/whatsapp";
 import { uploadAndTranscribeRecording } from "@/lib/recording-upload";
-import { supabaseBrowser } from "@/lib/supabase-browser";
+import { uploadToSignedUrl } from "@/lib/upload";
 import { FileDropZone } from "@/components/FileDropZone";
 import {
   emptyBatchRow,
@@ -52,14 +52,13 @@ const sourceLabels: Record<BatchSummary["source"], string> = {
 
 async function uploadToImports(file: File): Promise<string> {
   const extension = file.name.match(/\.[^.]+$/)?.[0]?.replace(".", "") || "bin";
-  const { path, token } = await fetch("/api/inbox/upload-url", {
+  const { path, signedUrl } = await fetch("/api/inbox/upload-url", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ extension }),
   }).then((r) => r.json());
 
-  const supabase = supabaseBrowser();
-  const { error } = await supabase.storage.from("imports").uploadToSignedUrl(path, token, file);
+  const { error } = await uploadToSignedUrl(signedUrl, file);
   if (error) throw new Error(error.message);
   return path;
 }

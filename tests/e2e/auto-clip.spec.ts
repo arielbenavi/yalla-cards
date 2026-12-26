@@ -53,8 +53,8 @@ test("the queue shows the surest guess, nudges replay, approve sends the moved e
     items = items.slice(1);
     await r.fulfill({ json: { ok: true } });
   });
-  await page.route("**/api/recordings/upload-url", (r) => r.fulfill({ json: { path: "clip.wav", token: "t" } }));
-  await page.route("**/storage/v1/object/upload/sign/**", (r) => r.fulfill({ json: { Key: "recordings/clip.wav" } }));
+  await page.route("**/api/recordings/upload-url", (r) => r.fulfill({ json: { path: "clip.wav", signedUrl: "http://localhost:3000/mock-upload" } }));
+  await page.route("**/mock-upload", (r) => r.fulfill({ status: r.request().method() === "PUT" ? 200 : 405 }));
 
   await page.goto("/recordings/auto", { waitUntil: "domcontentloaded" });
   await expect(page.getByText("מַרְחַבַּא")).toBeVisible();
@@ -90,8 +90,8 @@ test("a card that got its clip does not come back, even from a refill that raced
     items = [sameCardNextGuess, item("b", 0.5, "שוּ")];
     await r.fulfill({ json: { ok: true } });
   });
-  await page.route("**/api/recordings/upload-url", (r) => r.fulfill({ json: { path: "clip.wav", token: "t" } }));
-  await page.route("**/storage/v1/object/upload/sign/**", (r) => r.fulfill({ json: { Key: "recordings/clip.wav" } }));
+  await page.route("**/api/recordings/upload-url", (r) => r.fulfill({ json: { path: "clip.wav", signedUrl: "http://localhost:3000/mock-upload" } }));
+  await page.route("**/mock-upload", (r) => r.fulfill({ status: r.request().method() === "PUT" ? 200 : 405 }));
 
   await page.goto("/recordings/auto", { waitUntil: "domcontentloaded" });
   await expect(page.getByTestId("waveform")).toBeVisible();

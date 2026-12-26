@@ -47,6 +47,7 @@ Node 20 + supabase-js requires:
 ```ts
 createClient(url, key, { auth: { persistSession: false }, realtime: { transport: class {} as any } })
 ```
+The database is Neon since 26.12.2026; `supabase-js` talks to its Data API with the same two variables (`docs/neon.md`).
 Use `SUPABASE_URL` (not `NEXT_PUBLIC_...`). Load env: `config({ path: ".env.local" })`.
 
 ---
@@ -63,4 +64,5 @@ Never ask the user to run SQL manually. After creating `supabase/migrations/00XX
 ```
 npx tsx scripts/migrate.ts
 ```
+Then refresh the schema cache of Neon's Data API, or the app does not see the change (`docs/neon.md`).
 Commit migration + dependent code together.

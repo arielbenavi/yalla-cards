@@ -93,7 +93,7 @@ a menu.
   admin. Then remove "כניסת אדמין" from the login page. Keep `POST /api/auth`
   with `APP_PASSWORD` for the Playwright tests and scripts only
   (`tests/e2e/helpers.ts` uses it), reachable at `/login?password=1`.
-- Sessions last long: the Supabase refresh token persists in the WebView, so
+- (26.12: replaced, see [neon.md](neon.md).) Sessions last long: the Supabase refresh token persists in the WebView, so
   after the first sign-in the app never shows the login again.
 
 Done when a fresh install signs in once with Google inside the app, the admin

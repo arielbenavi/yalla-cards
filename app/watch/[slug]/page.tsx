@@ -9,7 +9,7 @@ import { TappableWords, WordSheet } from "@/mobile/src/WordTap";
 import { AddWordSheet, PhraseSheet } from "../sheets";
 import "@/mobile/src/review.css";
 import { createClip } from "@/lib/clip";
-import { supabaseBrowser } from "@/lib/supabase-browser";
+import { uploadToSignedUrl } from "@/lib/upload";
 
 type Segment = { id: string; idx: number; start_sec: number; end_sec: number; ar: string | null; translit: string | null; he: string | null; verified: boolean };
 type Data = { item: { title: string; series?: string | null; source_url: string | null; glosses: Record<string, string> }; segments: Segment[]; media_url: string | null };
@@ -131,12 +131,12 @@ export default function WatchPage() {
     if (extra.withAudio && data?.media_url) {
       try {
         const blob = await createClip(data.media_url, Number(segment.start_sec), Number(segment.end_sec));
-        const { path, token } = await fetch("/api/recordings/upload-url", {
+        const { path, signedUrl } = await fetch("/api/recordings/upload-url", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ extension: "wav" }),
         }).then((r) => r.json());
-        const { error } = await supabaseBrowser().storage.from("recordings").uploadToSignedUrl(path, token, blob);
+        const { error } = await uploadToSignedUrl(signedUrl, blob);
         if (!error) clip_path = path;
       } catch {
         // no audio is better than no card

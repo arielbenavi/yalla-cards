@@ -2,9 +2,8 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { supabaseAuthBrowser } from "@/lib/supabase-auth-browser";
 import { IN_APP_UA } from "@/lib/nav";
-import { HANDOFF_TTL_MS, newNonce } from "@/lib/auth-handoff";
+import { HANDOFF_TTL_MS, newNonce, safeNext } from "@/lib/auth-handoff";
 
 // With the database down (22.12: over the traffic limit) Google opens a page of raw
 // error text and never comes back, so ask our own server first.
@@ -63,13 +62,13 @@ function LoginForm() {
       return;
     }
 
-    router.replace(searchParams.get("from") || "/review");
+    router.replace(safeNext(searchParams.get("from")));
     router.refresh();
   }
 
   const unauthorizedError = searchParams.get("error") === "unauthorized";
   // A failed Google return used to land on a bare login page with no word.
-  const failedError = oauthError || ["oauth_failed", "missing_code"].includes(searchParams.get("error") ?? "");
+  const failedError = oauthError || searchParams.get("error") === "oauth_failed";
 
   async function handleGoogleLogin() {
     setGoogleLoading(true);
@@ -80,59 +79,41 @@ function LoginForm() {
       setServerDown(true);
       return;
     }
-    const supabase = supabaseAuthBrowser();
-    const from = searchParams.get("from") || "/review";
+    const from = safeNext(searchParams.get("from"));
     if (navigator.userAgent.includes(IN_APP_UA)) return googleInApp(from);
-    await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(from)}`,
-      },
-    });
+    location.href = `/auth/google?next=${encodeURIComponent(from)}`;
   }
 
   // Inside the iPhone app Google refuses the embedded web view, so the sign-in
-  // runs in the system's Safari sheet. Google returns the sheet to /auth/phone
-  // over https, which leaves the one-time code under a random nonce; this page
-  // polls for it and finishes at /auth/callback here, where the PKCE verifier
-  // is. Until 15.12 the sheet came back through il.ariel.yalla://, which stopped
-  // reaching the app once it ran inside LiveContainer, and the app was locked
-  // out. The scheme listener stays as a second way back.
+  // runs in the system's Safari sheet, and this page asks the server until it is
+  // done (lib/google-login.ts). Nothing depends on Safari opening the app: inside
+  // LiveContainer the il.ariel.yalla:// address does not reach it (15.12).
   async function googleInApp(from: string) {
-    const [{ Browser }, { App }] = await Promise.all([import("@capacitor/browser"), import("@capacitor/app")]);
-    const nonce = newNonce();
-    const { data, error } = await supabaseAuthBrowser().auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/phone?nonce=${nonce}`, skipBrowserRedirect: true },
-    });
-    if (error || !data.url) {
+    const { Browser } = await import("@capacitor/browser");
+    const start = await fetch("/auth/google?phone=1", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (!start) {
       setGoogleLoading(false);
       setOauthError(true);
       return;
     }
     let done = false;
-    const finish = async (code: string | null) => {
+    const finish = async (ok: boolean) => {
       if (done) return;
       done = true;
-      await sub.remove();
       await closed.remove();
       await Browser.close().catch(() => {});
-      location.href = code
-        ? `/auth/callback?code=${encodeURIComponent(code)}&next=${encodeURIComponent(from)}`
-        : "/login?error=oauth_failed";
+      location.href = ok ? from : "/login?error=oauth_failed";
     };
-    const sub = await App.addListener("appUrlOpen", ({ url }) => finish(new URL(url).searchParams.get("code")));
-    // The sheet was closed: one more moment for a code already on its way, then stop waiting
-    const closed = await Browser.addListener("browserFinished", () => setTimeout(() => finish(null), 6000));
-    await Browser.open({ url: data.url });
+    // The sheet was closed: one more moment for a sign-in already on its way, then stop waiting
+    const closed = await Browser.addListener("browserFinished", () => setTimeout(() => finish(false), 6000));
+    await Browser.open({ url: start.url });
     const until = Date.now() + HANDOFF_TTL_MS;
     while (!done && Date.now() < until) {
       await new Promise((r) => setTimeout(r, 1500));
-      const res = await fetch(`/api/auth/handoff?nonce=${nonce}`, { cache: "no-store" }).catch(() => null);
-      const code = res?.ok ? (await res.json()).code : null;
-      if (code) return finish(code);
+      const res = await fetch(`/api/auth/handoff?nonce=${start.nonce}`, { cache: "no-store" }).catch(() => null);
+      if (res?.ok && (await res.json()).ok) return finish(true);
     }
-    if (!done) finish(null);
+    if (!done) finish(false);
   }
 
   return (
