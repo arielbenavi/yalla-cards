@@ -22,7 +22,7 @@ Supabase blocked the project on 22.12 (free traffic used up). The app moved to N
 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `NEON_S3_ENDPOINT_URL_S3`, `NEON_S3_ACCESS_KEY_ID`, `NEON_S3_SECRET_ACCESS_KEY`, `NEON_S3_REGION`, `NEON_S3_BUCKET`. Not `NEON_JWT_PRIVATE_KEY` and not the database URLs.
 
 ## Google Cloud needs
-The OAuth client (project number 590757060078) must list `https://yalla-cards.vercel.app/auth/callback` as a redirect URI, and `http://localhost:3000/auth/callback` to try it on the Mac.
+The OAuth client (project number 590757060078) must list `https://yalla-cards.vercel.app/auth/callback` as a redirect URI, and `http://localhost:3000/auth/callback` to try it on the Mac. Not done yet (26.12.2026): the client is not in the ariel5rols account, see STATE.md section 4.
 
 ## Setting up again from nothing
 1. Create the project, enable the Data API **before** the first migration (it creates the role `authenticated` itself and stops if the role is there).
