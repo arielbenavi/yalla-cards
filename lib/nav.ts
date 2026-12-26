@@ -38,6 +38,7 @@ export const adminLinks: NavLink[] = [
   { href: "/recordings", label: strings.nav.recordings },
   { href: "/stats", label: strings.nav.stats },
   { href: "/notes", label: strings.nav.notes },
+  { href: "/admin/widget", label: strings.nav.widget },
 ];
 
 /** The menu entry a page belongs to, for marking it as active. */

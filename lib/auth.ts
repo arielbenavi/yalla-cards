@@ -72,3 +72,11 @@ export async function isAdminRequest(): Promise<boolean> {
 export function isAdminEmail(email: string): boolean {
   return emails(process.env.ADMIN_EMAILS ?? "ariel5rols@gmail.com").includes(email.toLowerCase());
 }
+
+// The lock-screen widget (Scriptable) has no cookies. This key opens /api/widget and nothing else:
+// the signed text is fixed and is not a date or an email, so it cannot pass for a login cookie.
+export const widgetKey = () => sign("lock-screen-widget");
+
+export function isWidgetKey(header: string | null): boolean {
+  return !!header?.startsWith("Bearer ") && sameSignature(header.slice(7), "lock-screen-widget");
+}

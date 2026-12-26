@@ -15,6 +15,7 @@ export const strings = {
     stats: "סטטיסטיקה",
     browse: "חזרה כללית",
     notes: "משימות",
+    widget: "מילה על מסך הנעילה",
     logout: "יציאה",
     teachers: "למורים",
     inflections: "נטיות",

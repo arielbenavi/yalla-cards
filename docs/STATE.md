@@ -62,6 +62,7 @@ More detail, only when needed:
     - The daily queue takes 40 new cards a day.
 
 ## 3. Done (latest first)
+- **26.12: a word on the lock screen.** `/admin/widget` (אדמין → מילה על מסך הנעילה) gives a script to paste once into Scriptable; our own app cannot have a widget while it runs in LiveContainer. The script reads `/api/widget`: 48 hours of words, one an hour, from cards already studied, hardest first (lapses, then difficulty), with a fitting word at breakfast, coffee, noon, evening and night (`lib/widget-words.ts`). Read only, no FSRS writes. The address needs a key signed with `AUTH_SECRET`, sent in a header; it opens nothing else, and a new `AUTH_SECRET` means pasting the script again. The phone keeps the list, so it works offline. iOS decides when to redraw, so the hour is approximate. Tests: `tests/unit/widget.test.ts` (runs the script with Scriptable faked), `tests/e2e/widget.spec.ts`. Not yet tried on the iPhone: whether the nikud is readable at that size is open.
 - **26.12: Google login works again, with admin for ariel5rols.** New OAuth client "Yalla Cards web" in the ariel5rols account (project `project-418317`), its ID is the default in `lib/google-login.ts`; there is no secret. Checked with a real login: `/notes` and `/inbox` open for ariel5rols without the password.
 - **26.12: Preply Roa K. 7 (26.12.26).** New lesson, 55 cards (`scripts/insert-roa-7-lesson-2026-12-26.ts`): everything Roaa wrote on the canvas that had no card, missing words from the older canvas pages shown in the lesson, and a few sentences from the talk. Source: the canvas in Ariel's screen recording; the live Preply canvas did not load ("Getting ready…"), so it was not compared. Nikud from the MuFeed backup where it has the word, else marked משוער. `check-palestinian`: 16 of 55 matched Madrasa, no real conflict. The audio is the recording "roa preply 2026-12-26" (no transcript or clips yet); the video went to the Mac Trash.
 - **26.12: moved from Supabase to Neon's free plan** ([neon.md](neon.md)). Live since 26.12: password login, review queue, deck and the main screens checked on the site. Google login: see the entry above.
@@ -224,7 +225,6 @@ More detail, only when needed:
 - **Words for the translation list** (tag "מילה לתרגום"): טַיַרַאן, מֻבַּאשַר, אִיזַא, וְאַחְיַאנַן, תוּצַל, לִף.
 
 ## 7. Ariel's ideas (not built yet; full text in `notes`)
-- **Words on the lock screen (26.12):** a widget under the clock with a word from his cards that changes with the hour. Recommended route: a Scriptable script + a small read-only address on the site. Our own app cannot have a widget while it runs in LiveContainer.
 - **Video player in Lingopie style, for all content:**
   - Videos, recordings, songs, and series without subtitles: automatic subtitles from an episode file.
   - A saved word becomes a card together with its video clip.
