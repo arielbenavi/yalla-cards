@@ -9,7 +9,7 @@ import { createPublicKey, verify, type JsonWebKey } from "node:crypto";
 //        nonce (cookie in the web view), Safari posts to /auth/callback, which leaves the email under
 //        the nonce in auth_handoff, and the app collects it at /api/auth/handoff.
 export const GOOGLE_CLIENT_ID =
-  process.env.GOOGLE_CLIENT_ID ?? "590757060078-9apu1etjivo0rk4vlupuegoh458vs8sc.apps.googleusercontent.com";
+  process.env.GOOGLE_CLIENT_ID ?? "290845950240-o1qe82nkt33acm0vp1af52ka4suuekai.apps.googleusercontent.com";
 export const NONCE_COOKIE = "yalla_google";
 
 export function googleUrl(origin: string, nonce: string, state: "web" | "phone"): string {
