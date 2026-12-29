@@ -7,12 +7,13 @@
 #   mobile/install-iphone.sh
 #
 # The App Store bundle id (com.arielbenavi.yallacards) is taken for a personal
-# team, so this build uses its own: il.ariel.yalla.personal.
+# team, so this build uses its own: il.ariel.yalla.personal.<team>, the id that
+# SideStore gave the app on the phone. The Mac and SideStore renew the same app.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 TEAM_ID=${TEAM_ID:-Y93Y9ZACWZ}            # personal team of the Apple ID signed into Xcode
-BUNDLE_ID=il.ariel.yalla.personal
+BUNDLE_ID=${BUNDLE_ID:-il.ariel.yalla.personal.$TEAM_ID}   # the id SideStore gave the installed app: same id = same app, data stays
 OUT=mobile/build/personal
 
 DEVICE=$(xcrun devicectl list devices 2>/dev/null | grep -i iphone | grep -E ' (available|connected)' | grep -v unavailable | grep -oE '[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}' | head -1 || true)

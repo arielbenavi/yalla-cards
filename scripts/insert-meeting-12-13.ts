@@ -1,12 +1,12 @@
 // Meetings 12 + 13 (book pp. 190–216, Ronen's slides, the recording of 15.12.26): cards, grammar tables, translation drills.
 // Skips words the deck already has (by Arabic). FSRS untouched apart from each new card's own card_srs row.
-//   npx tsx scripts/insert-meeting-12-13.ts [--apply]
+//   npx tsx scripts/insert-meeting-12-13.ts [--apply] [--cards-only]   (--cards-only leaves the grammar tables and drills as they are)
 import { config } from "dotenv"; import { createClient } from "@supabase/supabase-js";
-import { ROWS as R12, type Row } from "./data/meeting-12"; import { ROWS as R13A } from "./data/meeting-13"; import { MORE } from "./data/meeting-13-more";
+import { ROWS as R12, type Row } from "./data/meeting-12"; import { ROWS as R13A } from "./data/meeting-13"; import { MORE } from "./data/meeting-13-more"; import { PRACTICE } from "./data/meeting-13-practice";
 import { PARADIGMS } from "./data/paradigms-12-13";
 config({ path: ".env.local" });
 const sb = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false }, realtime: { transport: class {} as any } });
-const R13: Row[] = [...R13A, ...MORE];
+const R13: Row[] = [...R13A, ...MORE, ...PRACTICE];
 const APPLY = process.argv.includes("--apply");
 const na = (s: string) => (s ?? "").replace(/[ً-ْـ؟?!،,.\s–()-]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
 /** Same Arabic letters, different word: insert anyway (once: a rerun finds its own card by the pointing). */
@@ -39,7 +39,7 @@ const FORCE = new Set<string>([
     }
   }
   console.log("paradigms", PARADIGMS.map((x) => x.slug).join(" "));
-  if (APPLY) for (const x of PARADIGMS) {
+  if (APPLY && !process.argv.includes("--cards-only")) for (const x of PARADIGMS) {
     const d = await sb.from("paradigms").delete().eq("slug", x.slug).eq("meeting", x.meeting); if (d.error) throw d.error; // only our own slugs, so a rerun replaces them
     const r = await sb.from("paradigms").insert(x); if (r.error) throw r.error;
   }
