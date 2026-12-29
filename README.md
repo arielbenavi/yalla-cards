@@ -5,9 +5,10 @@ Personal spaced-repetition app for spoken Palestinian Arabic (Jerusalem/Jaffa di
 ## Stack
 
 - Next.js App Router + TypeScript, deployed on Vercel
-- Supabase: Postgres + Storage (lesson recordings + per-card audio clips)
+- Neon (free plan): Postgres, files and login, through `supabase-js` ([docs/neon.md](docs/neon.md)). The variables are still called `SUPABASE_*`
+- An iPhone app in Capacitor (`mobile/`) with an offline review
 - `ts-fsrs` for spaced-repetition scheduling
-- Gemini for parsing lesson notes/photos in `/inbox`
+- Gemini for parsing lesson notes/photos in `/inbox` (no credits since 12.12.2026)
 - Groq (`whisper-large-v3`) for transcription
 - `ffmpeg.wasm` (client-side) for recording transcode + clip cutting
 
@@ -15,7 +16,8 @@ Personal spaced-repetition app for spoken Palestinian Arabic (Jerusalem/Jaffa di
 
 1. Copy `.env.local.example` → `.env.local`, fill all values
 2. `npm install && npm run dev`
-3. Migrations apply automatically via `scripts/migrate.ts`
+3. New migrations: `npx tsx scripts/migrate.ts`
+4. Once per clone: `git config core.hooksPath .githooks`
 
 ## Key design decisions
 
@@ -32,7 +34,7 @@ Non-Arabic lines (English, German): set `words: []`.
 
 ## Where to start
 
-- **Current state, plans and ideas: [docs/STATE.md](docs/STATE.md)** (start here)
-- Commit history of November: [docs/handoff-2026-11-05.md](docs/handoff-2026-11-05.md)
-- Video with tappable transliteration: [docs/watch-plan.md](docs/watch-plan.md)
-- Rules for any change: [CLAUDE.md](CLAUDE.md)
+- **Rules, map and commands, for any AI tool or person: [AGENTS.md](AGENTS.md)** (start here)
+- **Current state, plans and ideas: [docs/STATE.md](docs/STATE.md)**
+- Tests: [docs/testing.md](docs/testing.md)
+- Queue, scripts and migration rules: [CLAUDE.md](CLAUDE.md)

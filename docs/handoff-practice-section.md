@@ -1,3 +1,5 @@
+> **History.** Not instructions. The current state is in [STATE.md](STATE.md), the rules in [AGENTS.md](../AGENTS.md).
+
 # Handoff: תרגול section — picture naming + Arabic letter recognition
 
 Build in stages. **Do not start a stage before the previous one is committed and verified.**

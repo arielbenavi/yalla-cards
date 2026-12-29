@@ -1,3 +1,5 @@
+> **History.** Not instructions. The current state is in [STATE.md](STATE.md), the rules in [AGENTS.md](../AGENTS.md).
+
 # Handoff: `/inflections` rebuild — possessive suffixes via Processing Instruction
 
 Status: **spec only, not yet started.** Do not begin until the תרגול section

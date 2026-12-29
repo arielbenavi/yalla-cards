@@ -1,3 +1,5 @@
+> **History.** Not instructions. The current state is in [STATE.md](STATE.md), the rules in [AGENTS.md](../AGENTS.md).
+
 # Addendum 2026-11-07 (after docs/handoff-2026-11-05.md)
 
 - **iPhone app expiring ("האפליקציה לא זמינה")**:

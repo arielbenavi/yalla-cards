@@ -199,3 +199,7 @@ if a step failed.
   so only the letters were read; the pointing came from MuFeed. The canvas text grows and gets
   replaced, so take frames through the whole lesson and not only the last one. The Whisper transcript
   comes out as MSA: use it for the order of topics, never for a word's form.
+- 2026-12-29, pp. 157–160, 171–172, 182–184, 217–231, 335–337 (meetings 10, 11, 14): 1× reads of clean print were
+  mostly right, and the zoom changed single marks: 3 in 9 sentences on pp. 158/172 (each a linking hiriq read as sheva or
+  nothing), and on p. 226 יִעִמְלוּ, נִדְפַעִלְכֹּם, אַוְצַלַּכּ, יִעִמְלְהַא, אַאגַ'ת. On p. 219 the last two rows had sheva, not tsere. To find
+  pages the deck missed: a contact sheet of the whole book for vocabulary pages, and a query by consonant skeleton for sentences.

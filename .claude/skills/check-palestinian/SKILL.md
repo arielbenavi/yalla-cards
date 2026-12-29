@@ -59,3 +59,5 @@ This skill gives every card a second and third opinion.
   script matched another sense of the Hebrew (ניב = tooth, "הבדל" → فرق, a synonym)
   or a longer entry (جوز عين الجمل). Whole phrases never match, so check their
   words. Madrasa had words MuFeed lacks: بندق, لفظ, مفردات, قارب, منشفة, حصة, ممل.
+- 2026-12-29 (meeting 14, 221 cards): every ✗ was a synonym or a match on another word that shares the Hebrew
+  (פנס ↔ פַנַס "העליב", סיני ↔ סיני the peninsula). So a ✗ is a prompt to read, not an error count.

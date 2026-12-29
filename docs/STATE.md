@@ -1,6 +1,6 @@
 # yalla-cards: current state, plans and ideas
 
-**The source of truth for a new session.** Updated 2026-12-26. Whoever finishes something updates this file in the same commit: move the item to "Done", or add a new one.
+**The source of truth for a new session.** Updated 2026-12-29. New here? Read [AGENTS.md](../AGENTS.md) first: rules, map, commands. Whoever finishes something updates this file in the same commit: move the item to "Done", or add a new one.
 
 More detail, only when needed:
 - [handoff-2026-11-05.md](handoff-2026-11-05.md): table of commits since November.
@@ -34,9 +34,9 @@ More detail, only when needed:
    - Do not skip tests.
    - `dialogue-tab.spec.ts` is sometimes flaky on login and passes when run alone.
 4. **Scripts:**
-   - Node 20 for scripts:
+   - Node 22 or newer for scripts:
      ```bash
-     export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"; nvm use 20
+     export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"; nvm use 24
      ```
    - Supabase client: `createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {auth:{persistSession:false}, realtime:{transport: class {} as any}})` and `config({path:".env.local"})`.
    - Capacitor needs Node 22 or newer. `mobile/reinstall-daily.sh` runs Node 24.
@@ -62,13 +62,18 @@ More detail, only when needed:
     - The daily queue takes 40 new cards a day.
 
 ## 3. Done (latest first)
-- **29.12: the 20 practice sentences of meeting 13 are review cards** (book pp. 215–216, answers pp. 333–334): `scripts/data/meeting-13-practice.ts`, inserted with `scripts/insert-meeting-12-13.ts --apply --cards-only`. The pointing is the book's; the Arabic letters are ours. The practice sentences of meetings 9–12 are only in the translation screen, not cards. Test: `tests/unit/meeting-13-practice.test.ts`.
+- **29.12: meeting 14** (book pp. 217–231, 335–337, Ronen's slides, Ariel's class list): 221 cards and 6 grammar/translation rows. Data `scripts/data/meeting-14*.ts` and `paradigms-14.ts`, insert `scripts/insert-meeting-14.ts`, summary [lessons/2026-12-29-meeting-14.md](lessons/2026-12-29-meeting-14.md) with the corrections to the class list.
+  - The recording `2026-12-29 18-00-24.mp4` froze after 108 seconds (still picture, silence), so nothing came from it.
+  - Dialect check: no real contradiction; the ✗ lines are synonyms.
+- **29.12: missed parts of the book.** Meeting 11 vocabulary, pp. 182–184 (32 new cards, `meeting-11-book.ts`). 40 practice and dialogue sentences of meetings 10 and 11, pp. 157–160 and 171–172 (`meeting-10-11-sentences.ts`). Only 7 of the 40 got a zoomed second reading. The practice sentences of meetings 4–6 were not compared with the book.
+- **29.12: docs for any AI tool.** AGENTS.md is the entry point; the code graph in `graphify-out/` is fresh.
+- **29.12: the 20 practice sentences of meeting 13 are review cards** (book pp. 215–216, answers pp. 333–334): `scripts/data/meeting-13-practice.ts`, inserted with `scripts/insert-meeting-12-13.ts --apply --cards-only`. The pointing is the book's; the Arabic letters are ours. The practice sentences of meetings 9 and 12 are only in the translation screen, not cards. Test: `tests/unit/meeting-13-practice.test.ts`.
 - **29.12: why the iPhone app stopped opening, and the second renewal route.**
   - Causes: the free signature lasts 7 days; at the 4:46 renewal Wi-Fi was off and Proton VPN was selected instead of LocalDevVPN; then LiveContainer itself expired, so the phone could not renew anything. The Mac route failed too, because Xcode had signed out of the Apple ID.
   - `mobile/install-iphone.sh` now builds with the id of the installed app (`il.ariel.yalla.personal.Y93Y9ZACWZ`), so the Mac renews the same app over Wi-Fi, with no VPN and no cable. Ariel signed in to Xcode again on 29.12; the script and the LaunchAgent both installed the app over Wi-Fi in under a minute (valid until 5.1). After a new sign-in the iPhone asks once to trust the developer (Settings → General → VPN & Device Management).
   - `mobile/reinstall-daily.sh` (08:30, 13:30, 20:30) says "Xcode is signed out" after every failed run, also when the iPhone is not in reach. `~/bin/sideload-watch.sh` warns when it cannot read the phone.
   - A backup of the app's data is in `~/Backups/yalla-app-2026-12-29`. All 100 grades in its queue are already in the database.
-- **26.12: a word on the lock screen.** `/admin/widget` (אדמין → מילה על מסך הנעילה) gives a script to paste once into Scriptable; our own app cannot have a widget while it runs in LiveContainer. The script reads `/api/widget`: 48 hours of words, one an hour, from cards already studied, hardest first (lapses, then difficulty), with a fitting word at breakfast, coffee, noon, evening and night (`lib/widget-words.ts`). Read only, no FSRS writes. The address needs a key signed with `AUTH_SECRET`, sent in a header; it opens nothing else, and a new `AUTH_SECRET` means pasting the script again. The phone keeps the list, so it works offline. iOS decides when to redraw, so the hour is approximate. Tests: `tests/unit/widget.test.ts` (runs the script with Scriptable faked), `tests/e2e/widget.spec.ts`. 27.12: tried in Scriptable on the iPhone. The first run failed there (`readString` gives null for a missing file, and does not throw); fixed, and the test's fake now does the same. The word, Arabic and Hebrew then show in Scriptable's lock-screen preview. Still open: the widget on the lock screen itself.
+- **26.12: a word on the lock screen.** `/admin/widget` (אדמין → מילה על מסך הנעילה) gives a script to paste once into Scriptable; our own app cannot have a widget while it runs in LiveContainer. The script reads `/api/widget`: 48 hours of words, one an hour, from cards already studied, hardest first (lapses, then difficulty), with a fitting word at breakfast, coffee, noon, evening and night (`lib/widget-words.ts`). Read only, no FSRS writes. The address needs a key signed with `AUTH_SECRET`, sent in a header; it opens nothing else, and a new `AUTH_SECRET` means pasting the script again. The phone keeps the list, so it works offline. iOS decides when to redraw, so the hour is approximate. Tests: `tests/unit/widget.test.ts` (runs the script with Scriptable faked), `tests/e2e/widget.spec.ts`. 27.12: tried in Scriptable on the iPhone. The first run failed there (`readString` gives null for a missing file, and does not throw); fixed, and the test's fake now does the same. The word, Arabic and Hebrew then show in Scriptable's lock-screen preview. Still open: the widget on the lock screen itself. **Still open (29.12):** the Scriptable script "Yalla" is on the iPhone, but the widget is not on the lock screen yet, and the website icon (a backup for the app) is not on the home screen yet. Both need the Mac unlocked and iPhone Mirroring. Then delete the helper script "YallaSetup" from Scriptable.
 - **26.12: Google login works again, with admin for ariel5rols.** New OAuth client "Yalla Cards web" in the ariel5rols account (project `project-418317`), its ID is the default in `lib/google-login.ts`; there is no secret. Checked with a real login: `/notes` and `/inbox` open for ariel5rols without the password.
 - **26.12: Preply Roa K. 7 (26.12.26).** New lesson, 55 cards (`scripts/insert-roa-7-lesson-2026-12-26.ts`): everything Roaa wrote on the canvas that had no card, missing words from the older canvas pages shown in the lesson, and a few sentences from the talk. Source: the canvas in Ariel's screen recording; the live Preply canvas did not load ("Getting ready…"), so it was not compared. Nikud from the MuFeed backup where it has the word, else marked משוער. `check-palestinian`: 16 of 55 matched Madrasa, no real conflict. The audio is the recording "roa preply 2026-12-26" (no transcript or clips yet); the video went to the Mac Trash.
 - **26.12: moved from Supabase to Neon's free plan** ([neon.md](neon.md)). Live since 26.12: password login, review queue, deck and the main screens checked on the site. Google login: see the entry above.

@@ -25,6 +25,7 @@ After Vercel has deployed: `npm run check:prod`, the specs that write nothing, a
 | Deck download (only changed parts), login with the server down | unit/deck-cache, auth-handoff |
 | Google sign-in, session cookie, who is allowed | unit/google-login, auth-handoff |
 | File links and uploads | unit/s3, auto-clip |
+| Lesson data: letters, dagesh in ב, no duplicates | unit/meeting-14 (meeting 14 and the book parts of 10–11) |
 | Report button (text, screen, no network) | report-button |
 
 ## Rules

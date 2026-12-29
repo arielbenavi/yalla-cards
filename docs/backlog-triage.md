@@ -1,3 +1,5 @@
+> **History.** Not instructions. The current state is in [STATE.md](STATE.md), the rules in [AGENTS.md](../AGENTS.md).
+
 # Backlog triage — open משימות notes
 
 Written by the Opus planning session, 2026-07-26. Updated 2026-07-31.

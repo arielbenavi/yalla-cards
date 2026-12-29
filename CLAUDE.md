@@ -2,7 +2,7 @@
 
 ## Session start
 
-Read `docs/STATE.md` first: current state, rules, what is next, Ariel's ideas. Update it in the same commit as any work you finish.
+Read `AGENTS.md` (loaded above: do-not list, map, how to add cards), then `docs/STATE.md`: current state, rules, what is next, Ariel's ideas. Update it in the same commit as any work you finish.
 
 Then run this, address open items before anything else:
 ```sql
@@ -43,7 +43,7 @@ Fixture: `tests/fixtures/wa-test.zip`. Regenerate: `npx tsx scripts/gen-wa-fixtu
 
 ## Scripts (`scripts/*.ts`)
 
-Node 20 + supabase-js requires:
+Node 22 or newer (24 is installed). supabase-js requires:
 ```ts
 createClient(url, key, { auth: { persistSession: false }, realtime: { transport: class {} as any } })
 ```
