@@ -24,7 +24,7 @@ echo "$out"
 
 [[ "$out" == *"No Accounts"* ]] && signed_out
 # With no iPhone in reach the build never starts, so also look at Xcode's own (empty) account list
-if accounts=$(defaults read com.apple.dt.Xcode DVTDeveloperAccountManagerAppleIDLists 2>/dev/null) && ! grep -q '@' <<<"$accounts"; then signed_out; fi
+if accounts=$(defaults read com.apple.dt.Xcode DVTDeveloperAccountManagerAppleIDLists 2>/dev/null) && ! grep -q 'identifier = ' <<<"$accounts"; then signed_out; fi
 
 # Failed: warn when the signature on the phone is close to running out
 app=mobile/build/personal/Build/Products/Release-iphoneos/App.app/embedded.mobileprovision
