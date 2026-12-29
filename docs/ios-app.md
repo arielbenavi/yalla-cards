@@ -109,16 +109,38 @@ build expires after 90 days; uploading a new one renews it.
 ## Without a paid account (what runs now)
 
 `mobile/install-iphone.sh` builds with the free Apple ID signed into Xcode and
-installs on the iPhone (cable or same Wi-Fi). Bundle id `il.ariel.yalla.personal`
+installs on the iPhone (cable or same Wi-Fi). Bundle id `il.ariel.yalla.personal.Y93Y9ZACWZ`
 — the App Store one is taken for a personal team. The signature lasts 7 days;
 run the script again to renew. Data on the phone survives the reinstall.
 It renews itself: a launchd job (`~/Library/LaunchAgents/il.ariel.yalla.reinstall.plist`,
-not in the repo) runs `mobile/reinstall-daily.sh` every day at 20:30; a day the
-iPhone is out of reach just fails and the next day tries again. Log:
+not in the repo) runs `mobile/reinstall-daily.sh` at 08:30, 13:30 and 20:30; a run while the
+iPhone is out of reach fails and the next one tries again. Log:
 `~/Library/Logs/yalla-reinstall.log`. Stop it with
 `launchctl bootout gui/$(id -u)/il.ariel.yalla.reinstall`.
 First install only: iPhone → Settings → General → VPN & Device Management →
 trust the developer; Developer Mode on (Privacy & Security).
+
+## When the app does not open
+
+1. Read the end of `~/Library/Logs/yalla-reinstall.log`. It gives the date the
+   signature ends.
+2. "Xcode is signed out": open Xcode → Settings → Accounts for Ariel. Ariel signs in.
+3. Then run `mobile/install-iphone.sh` with the iPhone near and unlocked.
+4. The second route is SideStore on the phone (daily, 4:46). It needs Wi-Fi and
+   LocalDevVPN connected. Another VPN that is selected instead stops it.
+5. Never delete the app to fix it: grades that were not synced are lost. Backup:
+   `~/Backups/yalla-app-2026-12-29`.
+
+## Driving the iPhone from the Mac (learned 27–29.12)
+
+- iPhone Mirroring needs the phone locked and near. "Timed Out": click Connect.
+- Try the cable or Wi-Fi first: `xcrun devicectl device process launch` opens an
+  app, or a Settings page with `--payload-url "prefs:root=Wallpaper"`.
+- Mirroring can open on a private chat. Leave it at once.
+- Text typed through Mirroring arrives garbled when the phone's keyboard is Hebrew.
+- The first click on Customize is ignored while the previews load.
+- A tap on a Scriptable widget in Apple's lock-screen editor froze three times.
+  Choosing the widget's script needs a finger on the phone.
 
 ## The website offline
 

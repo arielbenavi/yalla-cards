@@ -1,6 +1,6 @@
 ---
 name: songs
-description: Add new Arabic songs from the Spotify playlist to the yalla-cards songs table. Run this at the start of each session or when the user asks to sync songs.
+description: Add new Arabic songs from the Spotify playlist to the yalla-cards songs table. Run this only when Ariel asks to sync songs.
 tools:
   - Bash
   - WebSearch
@@ -39,30 +39,18 @@ Navigate to the playlist URL in the browser. Read the page to extract song title
 
 ### 3a. Get lyrics
 
-WebSearch for `[song name] [artist] lyrics`. Find an Arabic lyrics page. WebFetch it. Extract every line of the Arabic lyrics in order.
+Ariel supplies the lyrics. Do not copy lyrics from the web. A song without
+lyrics from Ariel: report its title and artist, and go to the next one.
 
-### 3b. Send to chatifai
+### 3b. Point and translate
 
-Invoke the `chatifai` agent (see `.claude/agents/chatifai.md`). Use the full-lyrics template:
-
-```
-תתרגם בבקשה שורה שורה ככה שאתה לא מדלג על אף שורה, עם תעתיק עברי מנוקד מלא ותרגום עברי לכל שורה, ופירוק לפי מילים (ערבית | עברית | תעתיק לטיני) לכל שורה. בפורמט:
-שורה: [Arabic line]
-תעתיק: [Hebrew nikud]
-תרגום: [Hebrew translation]
-מילים: [ar=X | he=Y | translit=Z, ar=... | he=... | translit=...]
-
-[PASTE LYRICS]
-```
-
-Verify the bot responded to **every line**. If the response seems cut off, send a follow-up:
-```
-תמשיך מהשורה [LAST LINE] — אל תדלג על אף שורה
-```
+chatifai is gone. Take the nikud of each word from the deck, then from MuFeed
+(`scripts/mufeed/dict.json`). Mark a word that no source has as "ניקוד משוער" in
+your report. Do not invent pointing.
 
 ### 3c. Build lyrics_parsed JSON
 
-From chatifai's response, build the JSON array:
+Build the JSON array:
 ```json
 [
   {
@@ -91,7 +79,7 @@ import { createClient } from '@supabase/supabase-js';
 const sb = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false }, realtime: { transport: class {} as any } });
 
 const lyrics_parsed = [
-  // ... chatifai output here
+  // ... one entry per line
 ];
 
 async function main() {
@@ -115,6 +103,6 @@ After inserting, run `npx tsx scripts/list-songs.ts` again to confirm the new so
 
 ## Notes
 
-- Never skip lines — chatifai must cover the full song
+- Never skip lines — cover all the lyrics Ariel gave
 - The `line` field is Hebrew nikud of the Arabic (not Hebrew translation, not Arabic script)
 - Each word object: `ar` = Arabic script, `he` = Hebrew meaning, `translit` = Latin romanization

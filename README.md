@@ -37,4 +37,5 @@ Non-Arabic lines (English, German): set `words: []`.
 - **Rules, map and commands, for any AI tool or person: [AGENTS.md](AGENTS.md)** (start here)
 - **Current state, plans and ideas: [docs/STATE.md](docs/STATE.md)**
 - Tests: [docs/testing.md](docs/testing.md)
-- Queue, scripts and migration rules: [CLAUDE.md](CLAUDE.md)
+- Queue, database and card rules: [.claude/rules/](.claude/rules/)
+- What was done and why: [docs/done-log.md](docs/done-log.md)

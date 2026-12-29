@@ -5,7 +5,7 @@ description: Check that a card's Arabic and nikud are spoken Palestinian, not li
 
 # Checking that a card is spoken Palestinian
 
-chatifai (the course bot) is often down, and nikud from general knowledge
+The course bot is gone, and nikud from general knowledge
 drifts toward literary Arabic: the first smoking cards had دخّن where
 Palestinians mostly say شرب سيجارة, ג' in סיגארה, and تتن for tobacco.
 This skill gives every card a second and third opinion.
@@ -19,7 +19,7 @@ This skill gives every card a second and third opinion.
    Broad coverage. **Ronen says it is sometimes imprecise**: treat it as one
    voice, not the judge. Its pointing conventions differ from ours (קמץ, ج as
    ג without geresh in loanwords such as סִיגַארַה) — translate to our
-   convention in STATE.md §2.7, don't copy blindly.
+   convention (AGENTS.md, "Letters"), don't copy blindly.
 3. **Wiktionary, South Levantine Arabic** (`ajp`) — the `==South Levantine
    Arabic==` section of the Arabic headword page
    (`https://en.wiktionary.org/w/index.php?title=<arabic>&action=raw`), and the
@@ -54,7 +54,7 @@ This skill gives every card a second and third opinion.
 - 2026-11-07 (smoking cards): Madrasa matched 5 of 7. It caught تتن (→ تبغ
   תַבַּע'; for nargila تمباك תֻמְבַּאכּ) and ג' in סיגארה. Wiktionary had a
   South Levantine entry only for دخّن (daḵḵan). Phrases (ممنوع التدخين)
-  are not in either: they need Ronen or chatifai.
+  are not in either: they need Ronen or the book.
 - 2026-12-26 (Roa K. 7, 55 cards): 16 matched. All four ✗ were false alarms: the
   script matched another sense of the Hebrew (ניב = tooth, "הבדל" → فرق, a synonym)
   or a longer entry (جوز عين الجمل). Whole phrases never match, so check their

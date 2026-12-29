@@ -4,8 +4,11 @@ A personal app for learning spoken Palestinian Arabic (Jerusalem/Jaffa) through 
 
 Read in this order:
 1. This file: rules, map, commands, how to add cards.
-2. [docs/STATE.md](docs/STATE.md): what is done, what is running, what is next, Ariel's ideas. The source of truth. Update it in the same commit as your work.
-3. [CLAUDE.md](CLAUDE.md): review-queue rules, script settings, migrations. The rules apply to every tool, not only to Claude.
+2. [docs/STATE.md](docs/STATE.md): what is running, what is next, open questions, ideas. Update it in the same commit as your work, and move finished items to [docs/done-log.md](docs/done-log.md).
+3. The rule file of the area you touch. They apply to every tool, not only to Claude:
+   - review queue: [.claude/rules/review-queue.md](.claude/rules/review-queue.md)
+   - scripts, queries, migrations: [.claude/rules/database.md](.claude/rules/database.md)
+   - card content: [.claude/rules/card-content.md](.claude/rules/card-content.md)
 
 ## This is NOT the Next.js you know
 Next.js 16 has breaking changes: APIs, conventions and file structure may differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
@@ -24,6 +27,14 @@ Next.js 16 has breaking changes: APIs, conventions and file structure may differ
 11. **Do not commit files you did not make.** `git add` by name, never `git add -A`: untracked files of unfinished work are often there.
 12. **Do not put names or faces of other students** in cards or docs. Do not publish the MuFeed copy.
 
+## Working with Ariel
+- Decide and act. Ask only for a push, a payment, a deletion, a message to a person, a password or a code.
+- Do a step yourself when you can. When only Ariel can do it, open the exact window or page first.
+- Work in the background. Take the full Mac screen only after a yes for that job, and never during a lesson or a recording.
+- The iPhone app stays an app. The website icon on the phone is only a backup.
+- An idea that Ariel mentions becomes a row in `notes` with tag `idea`, in the same turn.
+- Say what failed or was not checked. Do not call a thing done before you saw it work.
+
 ## Map
 | Where | What |
 |---|---|
@@ -35,6 +46,7 @@ Next.js 16 has breaking changes: APIs, conventions and file structure may differ
 | `supabase/migrations/` | Database changes, in order |
 | `tests/unit`, `tests/e2e` | Tests ([docs/testing.md](docs/testing.md)) |
 | `docs/lessons/` | Lesson summaries. Other docs: list at the end of this file |
+| `.claude/rules/` | Rules for one area (list above) |
 | `.claude/skills/` | Written procedures, useful to any tool: `reading-nikud-from-images`, `check-palestinian`, `tasks` |
 
 **Main tables:** `lessons` → `cards` → `card_srs` → `review_log`. `paradigms` holds grammar tables and translation drills. `verb_conjugations` holds verbs. `notes` holds tasks, ideas (tag `idea`) and in-app reports.
@@ -60,7 +72,7 @@ There is one database, and it is the real one. Tests and `npm run dev` use it to
 3. Check the characters: `python3 -I .claude/skills/reading-nikud-from-images/lint.py "…"`.
 4. Check the dialect: `npx tsx scripts/check-palestinian.ts --lesson "מפגש N"`. A ✗ is often only a synonym: read the lines.
 5. Run without `--apply`, read the plan, run with `--apply`, run again and see "new 0".
-6. Add the data to a unit test (`tests/unit/meeting-14.test.ts`) and a line to STATE.md.
+6. Add the data to a unit test (`tests/unit/meeting-14.test.ts`) and a line to `docs/done-log.md`.
 
 **Sources for nikud, best first:** Ronen (the teacher) and the course book → MuFeed (`scripts/mufeed/dict.json`, local) → Madrasa and Wiktionary. The book pages are images: `/Users/arismac/Sync/win_mac_sync/CUNI/CUNI/ARAVIT/המדרשה_ספר_מחולק_לתמונות/N.png`. Read the skill `reading-nikud-from-images` first. A quick read gets about one sentence in four wrong; zoom in and read twice.
 
@@ -71,4 +83,4 @@ There is one database, and it is the real one. Tests and `npm run dev` use it to
 ## Which docs are current
 - **Current:** STATE.md, testing.md, neon.md, ios-app.md, one-app.md, mufeed-backup.md, card-forms.md, grammar-in-review.md, forms-round.md, arabic-feed.md.
 - **Plans not finished:** practice-daily.md, watch-plan.md, learning-plan-2026-11.md, semantic-fields.md.
-- **History, do not follow as instructions:** every `handoff-*`, `task-inventory-*`, `research-*`, backlog-triage.md. They speak of Supabase and chatifai, which are no longer in use.
+- **History, do not follow as instructions:** done-log.md, `docs/history/`, every `handoff-*`, `task-inventory-*`, `research-*`, backlog-triage.md. They speak of Supabase and chatifai, which are no longer in use.

@@ -53,10 +53,9 @@ if a step failed.
    one letter, ׳ instead of ', and final letters mid-word.
 
 7. **Mark what is still unverified.** Insert with `chatifai_verified = false`
-   and keep an open note to run the batch through the chatifai agent when it
-   works (it was down from 2026-10-28: Railway 404). For the course book, the
-   page outranks chatifai. A disagreement sends you back to the image, not to
-   chatifai's version.
+   and write "ניקוד משוער" in the note when no source has the pointing. For the
+   course book the page is the judge: a disagreement with another source sends
+   you back to the image.
 
 8. **Update this skill.** Add a dated line to Lessons: page, how many errors
    the second pass caught, and which kind. If an error type is new, add it to
@@ -85,7 +84,7 @@ if a step failed.
   feminine is -ַת: טַלְבַּת, דַפְעַת.
 - אֻסְבּוּע, חֻ'טְבֵּה, מֻמְתַאז, אִנְתֶ, הֶנַאכּ, אִלְלִי, וַצֵ'ע, צַעֵבּ, חִ'לַאל.
 - The book gives no Arabic script for its sentences. Arabic we write ourselves
-  is the least certain part of a card, so say so in the note to chatifai.
+  is the least certain part of a card, so say so in the card's note.
 
 ## Lessons
 

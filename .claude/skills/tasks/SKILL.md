@@ -75,17 +75,12 @@ Nothing is done because the code looks right.
 
 ## 4. Content rules that override convenience
 
-**chatifai invents things — corroborate before applying.** Four fabrications
-caught in one session: `לַוְזִין`/`לַקְטַה` (uncorroborated), `עַ-בַּלַאש` (glossed
-"meanwhile", means *for free*), `מוחד` (not a word, in both columns), `מַיַّאתִי`
-(not a real inflection). When a replacement cannot be corroborated, **delete the
-phrase rather than substitute** — a shorter correct sentence beats a longer
-invented one.
+chatifai, the course bot, is gone. A note that says "check in chatifai" now
+means: check in the book, then in MuFeed. The old procedure is in git history.
 
-**Never paste chatifai's "polished version".** It marks lines תקין and then drops
-shaddas from them. It once wrote `וַקֵע` for `וַקֵّע` on a line it called "תקין
-מאוד" — turning *sign here* into *fall here*. Take the per-line verdicts only.
-Its summary counts are unreliable too; it reported ض in ض-free lines three times.
+**Never invent, correct or "fix"** pointing or Arabic from general knowledge.
+When no source confirms a phrase, delete the phrase or mark it "ניקוד משוער": a
+shorter correct sentence is better than a longer invented one.
 
 ### Songs Ariel asks for go in. Always.
 
@@ -110,82 +105,18 @@ Partial is better than absent. A song with `lyrics_raw` and vocabulary but no
 line transliteration is still a song he can use; holding the whole thing back
 until every field is perfect serves nobody. Ship what exists, note the gap.
 
-### The course outranks chatifai — argue for the lesson first
+### The lesson comes first
 
-**Ariel's teacher is a person in a room; chatifai is a chatbot.** When Ariel
-brings notes from a מפגש בעל פה and they contradict chatifai, the default is
-**the way it was said in the lesson**, not chatifai's correction.
+A form that Ariel heard in class wins over a dictionary. Keep it, set
+`course_verified = true`, and write the other source's form in the note. Only a
+drastic difference (another word, another root, another meaning) goes back to
+Ariel as a question for Ronen. If you change a lesson form, say so in the
+message, not only in the note.
 
-The procedure, in order:
-
-1. Take the lesson form as the proposal, not as a question.
-2. Put it to chatifai *as the form to confirm* — "in the lesson they said X, is
-   that right / can you confirm X" — not "what is the correct form?". Asked
-   openly it will volunteer a different vocalisation and then defend it.
-3. If chatifai agrees, or offers only a small difference (a vowel, a dagesh, a
-   tā marbūṭa), **keep the lesson form** and record what chatifai said in the
-   note field.
-4. Only if the two are **drastically** different — a different word, a different
-   root, a meaning that does not match — go with chatifai, and say so explicitly
-   in the report.
-
-**Sharpened 2026-08-11 — for lesson material, do not ask chatifai to rule at
-all.** Ariel: *"לא לבקש מ-chatifai תרגום או אישור על מה שאני מביא משיעורים בעל
-פה ופיזי, אלא לבקש רק ניקוד ותעתיק, להתעקש על המילה."* Step 2 above is now the
-whole interaction: chatifai supplies the pointing and the Arabic script for the
-word Ariel gave, nothing else. If it answers about a different word, send it back
-until it answers about the right one. See `.claude/agents/chatifai.md`.
-
-Mark these cards `course_verified = true`. That column is what a lesson form is
-worth: it says a teacher said this out loud, which is stronger evidence about
-spoken Palestinian than a chatbot's preference. `chatifai_verified` stays
-independent — a card can be both, either, or neither, and the two columns
-disagreeing is information, not a defect to reconcile.
-
-**Never quietly "fix" a lesson form to match chatifai.** If you change one, the
-change and its reason belong in the message to Ariel, not just in the notes
-field.
-
-This rule is narrower than it sounds: it applies to forms Ariel heard in class.
-For words with no lesson provenance — book vocabulary, song lyrics, dialogue
-audits — chatifai remains the authority, and everything below still holds.
-
-**chatifai is the authority on Arabic that has no lesson provenance — including
-when two cards look like duplicates.** On 2026-08-03 I judged `مناح` a
-misspelling of `منيح` and deleted the card. It is the **plural**, and the two are not interchangeable. Deciding
-which of two spellings is "wrong" is an Arabic ruling, and merging duplicates is
-where that decision hides in what looks like a data-cleanup task. Ask first,
-every time. Three other calls I made the same day happened to be right — that is
-not the point, because I could not know which was which.
-
-Corollary: when two cards share a transliteration and differ only in Arabic,
-suspect an inflected form before suspecting an error.
-
-**Take chatifai's output as characters, not as a reading of it.** Its replies are
-read from the DOM (`read_page` / `get_page_text`) — the agent has no screenshot
-tool and nothing is ever OCR'd. Paste what it printed. The one adjustment that is
-permitted is codepoint identity: its Hebrew transliteration often carries Arabic
-shadda U+0651 where Hebrew dagesh U+05BC belongs. `apply-dialogue-fixes.ts` maps
-those automatically — same mark, right codepoint, no change to its wording.
-
-**Never invent, correct, or "fix"** vocalisation from general Arabic knowledge,
-and never substitute another model.
-Doubtful cells go in a `flags` field with `chatifai_verified = false` until
-chatifai rules on them. Composing a scenario or picking which words to ask about
-is fine — inventing the Arabic is not. Use the `chatifai` agent.
-
-If chatifai is not logged in, **stop and ask Ariel to log in.** Do not run the
-email-verification-code flow in the agent file.
-
-**The chatifai agent has no Bash tool** — only the Chrome tools. Never send it a
-script to run or tell it to query the database; it cannot, and the round trip is
-wasted. Dump the rows yourself and paste the actual text into the message. Give
-it both the transliteration and the Arabic when both need checking, and ask about
-transliteration as its own explicit question — left implicit, chatifai answers
-only about naturalness and silently alters vocalisation without flagging it.
-
-It also tends to mark a line תקין and then quietly rewrite it in its "polished"
-version. Ask for the per-line verdict and the rewrite, and diff them.
+**Two cards that look like duplicates are often not.** On 2026-08-03 `مناح` was
+deleted as a misspelling of `منيح`. It is the plural. When two cards share a
+transliteration and differ in Arabic, suspect an inflected form, and ask before
+you merge.
 
 **Don't generate study sentences from his vocabulary.** Standing boundary, see
 the `project-yalla-cards-scope` memory.
@@ -223,7 +154,7 @@ Check these before trusting any count:
   and whose `options` hold the choices. I "repaired" one and broke the choice.
   Run `scripts/scan-dialogue-gaps.ts`. When a defect appears in *every* row
   including untouched ones, suspect the check, not the data.
-- **Data in the DB is not necessarily chatifai's.** `paradigms` has no
+- **Data in the DB is not necessarily verified.** `paradigms` has no
   verification column, and its dialogues transliterate ض inconsistently while the
   cards table is uniform. Check provenance before putting content in front of the
   learner.
@@ -233,12 +164,12 @@ Check these before trusting any count:
 Every content script takes a dry run first and `--apply` to write, validates
 before touching anything, and prints what it will do. `scripts/write-verb-paradigms.ts`
 is the template. Validate that Arabic columns contain no Hebrew characters — that
-check has caught corrupted chatifai output three times.
+check has caught corrupted text three times.
 
 Deletions: check for `review_log` history first and refuse if any exists. Record
 what was written so it can be reverted.
 
-Scripts need this client config (Node 20 + supabase-js), and `SUPABASE_URL`, not
+Scripts need this client config (Node 22 or newer + supabase-js), and `SUPABASE_URL`, not
 `NEXT_PUBLIC_`:
 
 ```ts
