@@ -139,8 +139,12 @@ trust the developer; Developer Mode on (Privacy & Security).
 - Mirroring can open on a private chat. Leave it at once.
 - Text typed through Mirroring arrives garbled when the phone's keyboard is Hebrew.
 - The first click on Customize is ignored while the previews load.
-- A tap on a Scriptable widget in Apple's lock-screen editor froze three times.
-  Choosing the widget's script needs a finger on the phone.
+- Choosing the script of a lock-screen Scriptable widget needs a finger on the
+  phone. Four tries failed (last: 31.12): the first tap opens the gallery, the
+  second tap should open the widget's settings, but nothing appears. Do not retry.
+- `devicectl list devices` also lists an old iPhone 11. Use the `iPhone16,1` row.
+- Scroll, drag and `ctrl+space` did nothing in background mode (31.12). Open the
+  page with `--payload-url` instead of scrolling to it.
 
 ## The website offline
 
