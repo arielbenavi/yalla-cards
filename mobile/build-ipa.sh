@@ -11,11 +11,12 @@ OUT=mobile/build/ipa
 export PATH="$HOME/.nvm/versions/node/v24.22.2/bin:$PATH"  # Capacitor needs Node 22+
 
 node mobile/build.mjs
+node mobile/widget-words.mjs
 npx cap sync ios >/dev/null
 xcodebuild -project mobile/ios/App/App.xcodeproj -scheme App -configuration Release \
   -destination "generic/platform=iOS" -derivedDataPath "$OUT" -packageAuthorizationProvider netrc \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-  PRODUCT_BUNDLE_IDENTIFIER=il.ariel.yalla.personal CURRENT_PROJECT_VERSION="$(date +%Y%m%d%H%M)" \
+  APP_BUNDLE_ID=il.ariel.yalla.personal CURRENT_PROJECT_VERSION="$(date +%Y%m%d%H%M)" \
   build > "$OUT.log" 2>&1 || { grep -E "error:" "$OUT.log" | head -5; echo "✗ build failed — $OUT.log"; exit 1; }
 
 rm -rf "$OUT/Payload" && mkdir -p "$OUT/Payload"

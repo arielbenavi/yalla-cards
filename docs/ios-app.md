@@ -155,3 +155,10 @@ registers the worker and, once per online visit (at most every 30 min), loads
 `/app/` in a hidden frame for a minute so the deck and audio on the device stay
 fresh and offline grades get sent. Works from Safari and from the home-screen
 icon (Share → Add to Home Screen).
+
+## The lock-screen widget (our own, since 31.12.2026)
+- Code: `mobile/ios/App/YallaWidget/`. `Words.swift` picks the word of the hour, `YallaWidget.swift` draws it and refreshes the list from `/api/widget`.
+- `mobile/widget-words.mjs` writes `words.json` (the first words and a read-only key) before each build. The file is not in git. The key is `WIDGET_KEY` in `.env.local`: the key made from the local `AUTH_SECRET` gets a 401 from the live site.
+- The scripts pass `APP_BUNDLE_ID`, not `PRODUCT_BUNDLE_IDENTIFIER`: the second would give the app and the widget the same ID.
+- The widget works only when the app is installed from the Mac (or alone in SideStore with "Keep App Extensions"), not inside LiveContainer.
+- To add it again: Settings → Wallpaper → Customize → the widget row → the app → "מילה בערבית". Scrolling the app list does not work through iPhone Mirroring. What worked: install once with `CFBundleDisplayName` "AA Yalla", so that the app is first in the list, add the widget, then restore the name and install again. The widget stays.

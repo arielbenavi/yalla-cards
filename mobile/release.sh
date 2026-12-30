@@ -27,6 +27,7 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 
 echo "▸ web layer (production server)"
 node mobile/build.mjs
+node mobile/widget-words.mjs
 npx cap sync ios
 
 echo "▸ archive (build $BUILD_NUMBER)"

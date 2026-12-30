@@ -30,7 +30,8 @@ for dir in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" "$HOME
   for f in "$dir"/*.mobileprovision; do
     [[ -f "$f" ]] || continue
     plist=$(security cms -D -i "$f" 2>/dev/null) || continue
-    [[ $(echo "$plist" | plutil -extract Entitlements.application-identifier raw -o - - 2>/dev/null) == *"$BUNDLE_ID" ]] || continue
+    id=$(echo "$plist" | plutil -extract Entitlements.application-identifier raw -o - - 2>/dev/null)
+    [[ "$id" == *"$BUNDLE_ID" || "$id" == *"$BUNDLE_ID.widget" ]] || continue  # the app and its lock-screen widget
     exp=$(echo "$plist" | plutil -extract ExpirationDate raw -o - - 2>/dev/null)
     left=$(( $(date -j -u -f "%Y-%m-%dT%H:%M:%SZ" "$exp" +%s) - $(date +%s) ))
     if (( left < 4 * 86400 )); then echo "renewing the signing profile (expires $exp)"; rm "$f"; fi
@@ -38,12 +39,13 @@ for dir in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" "$HOME
 done
 
 node mobile/build.mjs
+node mobile/widget-words.mjs
 npx cap sync ios >/dev/null
 
 xcodebuild -project mobile/ios/App/App.xcodeproj -scheme App -configuration Release \
   -destination "generic/platform=iOS" -derivedDataPath "$OUT" -packageAuthorizationProvider netrc \
   -allowProvisioningUpdates DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
-  PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" CURRENT_PROJECT_VERSION="$(date +%Y%m%d%H%M)" build > "$OUT.log" 2>&1 \
+  APP_BUNDLE_ID="$BUNDLE_ID" CURRENT_PROJECT_VERSION="$(date +%Y%m%d%H%M)" build > "$OUT.log" 2>&1 \
   || { grep -E "error:" "$OUT.log" | head -5
        grep -q "No Accounts" "$OUT.log" && echo "✗ Xcode is signed out of the Apple ID — Xcode → Settings → Accounts → + → Apple ID, then run this again"
        echo "✗ build failed — full log: $OUT.log"; exit 1; }

@@ -2,6 +2,7 @@
 
 History, not instructions. Do not read it at session start: search it (`grep -n "מפגש 12" docs/done-log.md`) when you need to know why something is the way it is, or which script made a set of cards. Old entries mention Supabase and chatifai, which are no longer in use. Add a finished item at the top, 1–4 lines.
 
+- **31.12: Arabic word on the lock screen, as a widget of our own app.** Target `YallaWidget` in the Xcode project; no script to choose, unlike Scriptable, whose settings never opened. Placed on the phone through iPhone Mirroring in the background; it stayed after a reinstall. Test: `tests/unit/ios-widget.test.ts`.
 - **29.12: meeting 14** (book pp. 217–231, 335–337, Ronen's slides, Ariel's class list): 221 cards and 6 grammar/translation rows. Data `scripts/data/meeting-14*.ts` and `paradigms-14.ts`, insert `scripts/insert-meeting-14.ts`, summary [lessons/2026-12-29-meeting-14.md](lessons/2026-12-29-meeting-14.md) with the corrections to the class list.
   - The recording `2026-12-29 18-00-24.mp4` froze after 108 seconds (still picture, silence), so nothing came from it.
   - Dialect check: no real contradiction; the ✗ lines are synonyms.

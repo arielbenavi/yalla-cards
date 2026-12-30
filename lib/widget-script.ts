@@ -1,5 +1,6 @@
-// The script Ariel pastes once into Scriptable (free iPhone app). Our own app cannot have a widget:
-// LiveContainer runs no app extensions. It keeps two days of words on the phone; iOS decides when
+// The script for Scriptable (free iPhone app): the backup route. The iPhone app has its own widget
+// (mobile/ios/App/YallaWidget), but it needs an install from the Mac: LiveContainer runs no app
+// extensions. This script keeps two days of words on the phone; iOS decides when
 // a widget is redrawn, so the change on the hour is a request and not a promise.
 export function widgetScript(origin: string, key: string): string {
   return `// Yalla Cards: a word on the lock screen
