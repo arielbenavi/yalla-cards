@@ -3,7 +3,7 @@
 Updated 2026-12-29. Only what is open: running, next, questions, ideas. Rules and commands are in [AGENTS.md](../AGENTS.md). Finished work goes to [done-log.md](done-log.md) in the same commit, and its line here is removed.
 
 ## Now
-- The live site is at commit `a167299` (meeting 14, the missed parts of the book). The database is on Neon.
+- The live site is at commit `de7532e` (our own lock-screen widget). Committed, not pushed: the widget shows the "שוב" words (2.1). The database is on Neon.
 - The current lesson is מפגש 14 (221 cards). Its data: `scripts/data/meeting-14.ts`.
 
 ## Waiting for something

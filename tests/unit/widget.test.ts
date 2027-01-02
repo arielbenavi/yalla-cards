@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 process.env.AUTH_SECRET = "unit-test";
 import { isValidAuthCookie, isWidgetKey, readUserCookie, widgetKey } from "../../lib/auth";
-import { widgetWords, type WidgetWord } from "../../lib/widget-words";
+import { againIds, widgetPool, widgetWords, type WidgetWord } from "../../lib/widget-words";
 import { widgetScript } from "../../lib/widget-script";
 
 const HOUR = 3_600_000;
@@ -90,6 +90,16 @@ async function main() {
   assert.equal(morning(-120, 5), "בוקר טוב");
   assert.notEqual(morning(-120, 7), "בוקר טוב");
   assert.notEqual(morning(-120, 17), "מסתערבים");
+
+  // "שוב" words: fresh ones and repeated ones first
+  const ago = (card_srs_id: string, days: number) => ({ card_srs_id, reviewed_at: new Date(at - days * 24 * HOUR).toISOString() });
+  assert.deepEqual(againIds([ago("old", 25), ago("fresh", 1), ago("twice", 2), ago("twice", 3)], at), ["twice", "fresh", "old"]);
+  assert.deepEqual(againIds([], at), []);
+  // They come before the hardest words, which only fill the rest; no word twice, no long sentence
+  const again = [w("שוב1"), w("א".repeat(40)), w("שוב2"), w("מילה0")];
+  assert.deepEqual(widgetPool(again, many, 5).map((x) => x.he), ["שוב1", "שוב2", "מילה0", "מילה1", "מילה2"]);
+  assert.equal(widgetPool([], many).length, 60);
+  assert.deepEqual(widgetPool([w("מילה (גס)")], []), []);
 
   // The script: first run asks the site with the key, later runs use the saved words
   const files = new Map<string, string>();

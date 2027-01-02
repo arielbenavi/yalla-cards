@@ -14,8 +14,8 @@ const THEMES: [hours: number[], words: string[]][] = [
 ];
 const wordsOf = (he: string) => he.split(/[^֐-׿]+/);
 
-/** Three short lines are all a lock-screen widget holds. */
-export const fitsWidget = (w: WidgetWord) => w.nikud.replace(/[֑-ׇ]/g, "").length <= 18 && w.he.length <= 26;
+/** Three short lines are all a lock-screen widget holds. Other people see the screen: nothing marked (גס). */
+export const fitsWidget = (w: WidgetWord) => w.nikud.replace(/[֑-ׇ]/g, "").length <= 18 && w.he.length <= 26 && !/גס[ה]?\)/.test(w.he);
 
 // Small, stable hash: the same hour gives the same place in the list
 function hash(n: number): number {
@@ -23,6 +23,27 @@ function hash(n: number): number {
   x = Math.imul(x ^ (x >>> 16), 0x45d9f3b) >>> 0;
   x = Math.imul(x ^ (x >>> 16), 0x45d9f3b) >>> 0;
   return (x ^ (x >>> 16)) >>> 0;
+}
+
+const DAY = 24 * HOUR;
+
+/**
+ * Cards to show, by id: the ones graded "שוב", where a fresh grade counts more (half after a week)
+ * and every repeat adds up. Words Ariel misses now come before words that were hard long ago.
+ */
+export function againIds(log: { card_srs_id: string; reviewed_at: string }[], now: number): string[] {
+  const score = new Map<string, number>();
+  for (const r of log) {
+    const days = Math.max(0, now - Date.parse(r.reviewed_at)) / DAY;
+    score.set(r.card_srs_id, (score.get(r.card_srs_id) ?? 0) + 0.5 ** (days / 7));
+  }
+  return [...score].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([id]) => id);
+}
+
+/** The "שוב" words first, then the hardest ones until there are `size`. Each word once, all fit the widget. */
+export function widgetPool(again: WidgetWord[], hardest: WidgetWord[], size = 60): WidgetWord[] {
+  const seen = new Set<string>();
+  return [...again, ...hardest].filter((w) => fitsWidget(w) && !seen.has(w.nikud) && seen.add(w.nikud)).slice(0, size);
 }
 
 /**
