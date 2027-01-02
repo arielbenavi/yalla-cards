@@ -32,7 +32,7 @@ Next.js 16 has breaking changes: APIs, conventions and file structure may differ
 - Do a step yourself when you can. When only Ariel can do it, open the exact window or page first.
 - Work in the background. Take the full Mac screen only after a yes for that job, and never during a lesson or a recording.
 - The iPhone app stays an app. The website icon on the phone is only a backup.
-- When Ariel says there was a lesson with Roaa (Preply), get the newest slides from the classroom canvas yourself and add what is missing as cards: preply.com → messages with Roaa → classroom → canvas, in Ariel's Chrome. Never open it during the lesson. If it stays on "Getting ready…", say so at once and ask Ariel to open the canvas or send screenshots.
+- When Ariel says there was a lesson with Roaa (Preply), get the newest slides from the classroom canvas yourself and add what is missing as cards: preply.com → messages with Roaa → classroom → canvas, in Ariel's Chrome. Never open it during the lesson. If it stays on "Getting ready…" (it did on 26.12 and 2.1), read the slides from Ariel's screen recording in `~/Movies` instead (one frame per 15 seconds), and say so. No recording: ask Ariel for screenshots.
 - An idea that Ariel mentions becomes a row in `notes` with tag `idea`, in the same turn.
 - Say what failed or was not checked. Do not call a thing done before you saw it work.
 

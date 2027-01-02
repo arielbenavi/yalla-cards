@@ -1,0 +1,25 @@
+[
+ {
+  "id": "387a071c-e067-4c95-be8d-c22df8f77abb",
+  "lesson_id": "564bd96d-8707-4603-a1ef-c493c78002e1",
+  "hebrew_meaning": "קראתי ספר חדש",
+  "translit_nikud": "אַנַא קַרֵית כְּתַאבּ גְ'דִיד",
+  "translit_normalized": "אנא קרית כתאב ג'דיד",
+  "arabic_script": "أنا قريت كتاب جديد",
+  "item_type": "sentence",
+  "recording_id": null,
+  "audio_start_sec": null,
+  "audio_end_sec": null,
+  "notes": "מהמבחן של רואה. ניקוד משוער",
+  "created_at": "2027-01-02T10:33:04.898353+00:00",
+  "clip_path": null,
+  "batch_id": null,
+  "plural_form": null,
+  "self_score": null,
+  "chatifai_verified": false,
+  "course_verified": false,
+  "course_note": null,
+  "dialect_check": null,
+  "mufeed_verified": false
+ }
+]
